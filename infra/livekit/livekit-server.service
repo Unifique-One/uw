@@ -1,0 +1,37 @@
+[Unit]
+Description=LiveKit Server (Podman container)
+After=network-online.target livekit-redis.service
+Wants=network-online.target
+Requires=livekit-redis.service
+
+[Service]
+Restart=always
+RestartSec=10
+ExecStartPre=/usr/bin/podman rm -f livekit-server
+ExecStart=/usr/bin/podman run --rm --name livekit-server \
+  --network host \
+  --env-file /opt/livekit/config/credentials.env \
+  --env REDIS_HOST=localhost:6379 \
+  --env UDP_PORT=50000 \
+  --env LIVEKIT_PORT=7880 \
+  --env LIVEKIT_RTC_PORT=7881 \
+  --env LIVEKIT_LOG_LEVEL=info \
+  --env LIVEKIT_RTC_PORT_RANGE_END=60000 \
+  --env LIVEKIT_LOG_LEVEL=info \
+  --env LIVEKIT_TURN_USERNAME=livekit_turn \
+  --env LIVEKIT_TURN_PASSWORD=<SENHA_TURN_AQUI> \
+  -v /opt/livekit/config/keys.txt:/keys.txt:ro,Z \
+  -v /opt/livekit/config/livekit.yaml:/config/livekit.yaml:ro,Z \
+  -v /opt/livekit/config/turn.crt:/turn.crt:ro,Z \
+  -v /opt/livekit/config/turn.key:/turn.key:ro,Z \
+  -v /opt/livekit/recordings:/recordings:Z \
+  -v /opt/livekit/logs:/logs:Z \
+  docker.io/livekit/livekit-server:latest \
+  --config /config/livekit.yaml \
+  --key-file /keys.txt
+ExecStop=/usr/bin/podman stop -t 10 livekit-server
+ExecStopPost=/usr/bin/podman rm -f livekit-server
+Type=simple
+
+[Install]
+WantedBy=multi-user.target

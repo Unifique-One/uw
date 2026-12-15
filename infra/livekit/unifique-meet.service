@@ -1,0 +1,17 @@
+[Unit]
+Description=Unifique Meet Next.js Frontend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/unifique/meet
+Environment=NEXT_PUBLIC_WS_URL=ws://127.0.0.1:7880
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/npm start
+Restart=always
+RestartSec=10
+User=root
+
+[Install]
+WantedBy=multi-user.target

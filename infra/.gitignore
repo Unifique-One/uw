@@ -1,0 +1,8 @@
+# Segredos - não versionar
+keys.txt
+turn.crt
+turn.key
+credentials.env
+*.pem
+*.key
+*.crt

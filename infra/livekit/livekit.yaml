@@ -1,0 +1,36 @@
+# LiveKit Server Configuration
+# /opt/livekit/config/livekit.yaml
+# Gerado para LiveKit 1.14.0 - com TURN/TLS na porta 8080 (firewall de borda)
+
+port: 7880
+
+redis:
+  address: localhost:6379
+
+rtc:
+  port_range_start: 50000
+  port_range_end: 60000
+  tcp_port: 7881
+  use_external_ip: true
+  advertise_internal_ip: true
+  skip_external_ip_validation: true
+  stun_servers:
+    - stun.l.google.com:19302
+
+turn:
+  enabled: true
+  udp_port: 0
+  tls_port: 8443
+  cert_file: /turn.crt
+  key_file: /turn.key
+  domain: meet.unifique.cloud
+  relay_range_start: 51000
+  relay_range_end: 52000
+  per_user_relay_allocation_limit: 24
+  per_allocation_permission_limit: 32
+  ttl_seconds: 300
+  allow_restricted_peer_cidrs:
+    - 10.0.0.0/8
+
+logging:
+  level: debug
