@@ -1,6 +1,6 @@
 # Unifie Workspace
 
-![Unifie Workspace Logo](assets/branding/unifique-workspace.svg "# Unifie Workspace")
+<img src="assets/branding/unifique-workspace.svg" alt="Unifie Workspace Logo" width="120" style="height:auto;">
 
 **Uma plataforma corporativa integrada construída sobre a arquitetura Stalwart First, com comunicação em tempo real via LiveKit, frontend próprio Next.js/TypeScript e ecossistema de serviços nativos.**
 
