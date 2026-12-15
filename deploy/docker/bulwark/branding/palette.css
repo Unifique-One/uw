@@ -31,3 +31,14 @@ body {
   background: var(--unifique-indigo);
   color: #fff;
 }
+
+/* Mail-specific branding */
+.mail-logo {
+  width: 40px;
+  height: auto;
+}
+
+.mail-icon {
+  width: 32px;
+  height: auto;
+}
