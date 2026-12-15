@@ -1,0 +1,16 @@
+[
+  {
+    "username": "admin@unifique.cloud",
+    "name": "Administrador Unifique",
+    "role": "admin",
+    "salt": "2fb0177050621418ef4653e2ab27af40",
+    "hash": "ee3bcc29a8cf845c07ada01408de2ed389e8229722f68daf20423e4125545853e735016b94d6cd360422da5f5d0b1b9771df80a94783e817350a61a355fe9050"
+  },
+  {
+    "username": "ranlens.denck@unifique.cloud",
+    "name": "Ranlens Denck",
+    "role": "user",
+    "salt": "4db8d0490c07d23e2454247c611f1f0f",
+    "hash": "dcc490ce918d46bfb59afb16443fe83f20183afdfb9636f213f343edb554b00c516032483306d4592acfe20fd6100cf76e34011be1d7917b99c72ee76f9d9438"
+  }
+]
