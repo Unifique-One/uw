@@ -1,0 +1,131 @@
+name: Release - Version Management
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+      - 'v*.*.*-alpha'
+      - 'v*.*.*-beta'
+      - 'v*.*.*-rc*'
+
+jobs:
+  create-release:
+    name: Create GitHub Release
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Build application
+        run: npm run build
+        
+      - name: Get version from tag
+        id: get_version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+        
+      - name: Determine release type
+        id: release_type
+        run: |
+          VERSION=${{ steps.get_version.outputs.VERSION }}
+          if [[ $VERSION == *"alpha"* ]]; then
+            echo "PRERELEASE=true" >> $GITHUB_OUTPUT
+            echo "RELEASE_NAME=Alpha Release" >> $GITHUB_OUTPUT
+          elif [[ $VERSION == *"beta"* ]]; then
+            echo "PRERELEASE=true" >> $GITHUB_OUTPUT
+            echo "RELEASE_NAME=Beta Release" >> $GITHUB_OUTPUT
+          elif [[ $VERSION == *"rc"* ]]; then
+            echo "PRERELEASE=true" >> $GITHUB_OUTPUT
+            echo "RELEASE_NAME=Release Candidate" >> $GITHUB_OUTPUT
+          else
+            echo "PRERELEASE=false" >> $GITHUB_OUTPUT
+            echo "RELEASE_NAME=Production Release" >> $GITHUB_OUTPUT
+          fi
+          
+      - name: Generate changelog
+        id: changelog
+        run: |
+          echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
+          git log $(git describe --tags --abbrev=0 HEAD^)..HEAD --pretty=format:"- %s (%h)" >> $GITHUB_OUTPUT
+          echo "" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          
+      - name: Create Release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.get_version.outputs.VERSION }}
+          release_name: ${{ steps.release_type.outputs.RELEASE_NAME }} ${{ steps.get_version.outputs.VERSION }}
+          body: |
+            ## 🚀 Console Unifique Cloud - ${{ steps.get_version.outputs.VERSION }}
+            
+            ### 📋 Changes
+            ${{ steps.changelog.outputs.CHANGELOG }}
+            
+            ### 📦 Installation
+            ```bash
+            git clone https://github.com/rsdenck/console-unifique.git
+            cd console-unifique
+            git checkout ${{ steps.get_version.outputs.VERSION }}
+            npm install
+            npm run build
+            ```
+            
+            ### 🛠️ Tech Stack
+            - Nuxt 3.21.1
+            - Vue 3.5.29
+            - TypeScript 5.0
+            - Tailwind CSS 3.4
+            
+            ### 📚 Documentation
+            - [README](https://github.com/rsdenck/console-unifique/blob/main/README.md)
+            - [Roadmap](https://github.com/rsdenck/console-unifique/blob/main/road/roadmap.md)
+            
+            ---
+            
+            **Full Changelog**: https://github.com/rsdenck/console-unifique/compare/...
+          draft: false
+          prerelease: ${{ steps.release_type.outputs.PRERELEASE }}
+
+  build-artifacts:
+    name: Build Release Artifacts
+    runs-on: ubuntu-latest
+    needs: create-release
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Build application
+        run: npm run build
+        
+      - name: Create release archive
+        run: |
+          tar -czf console-unifique-${{ github.ref_name }}.tar.gz .output package.json package-lock.json
+          
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ github.ref_name }}
+          path: console-unifique-${{ github.ref_name }}.tar.gz

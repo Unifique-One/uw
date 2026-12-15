@@ -1,0 +1,12 @@
+# Segredos
+.env
+.env.*
+!.env.example
+# Dependências e builds
+node_modules/
+.output/
+.nuxt/
+dist/
+# Logs e lixo
+*.log
+.DS_Store

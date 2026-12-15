@@ -1,0 +1,26 @@
+# Screenshots Directory
+
+This directory contains screenshots of the Console Unifique Cloud application.
+
+## Required Screenshots
+
+1. **login.png** - Login screen with AI neural network effect
+2. **projects.png** - Projects management page
+3. **dashboard.png** - Main dashboard overview
+4. **instances.png** - Virtual machines management
+5. **settings.png** - Account settings page
+
+## How to Add Screenshots
+
+1. Take screenshots at 1920x1080 resolution
+2. Save as PNG format
+3. Use descriptive filenames
+4. Update README.md references
+
+## Screenshot Guidelines
+
+- Use light theme for consistency
+- Show realistic data (no lorem ipsum)
+- Capture full browser window
+- Ensure UI is in final state (no loading spinners)
+- Hide sensitive information

@@ -1,0 +1,255 @@
+# ==========================================================================
+# Unifique Cloud — Deploy de containers (estado atual de produção)
+# Rede: unifique-net (bridge 10.10.90.0/24, gateway 10.10.90.1)
+# Host: 10.124.200.10 (VM) · Frontend/backends expostos SOMENTE via nginx
+# na porta 127.0.0.1:9443 (443 público) e 80 (redirect).
+# Segredos: copie .env.example para .env e preencha (NUNCA commitar .env)
+# ==========================================================================
+name: unifique-cloud
+
+networks:
+  unifique-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.90.0/24
+          gateway: 10.10.90.1
+
+services:
+  # ---------- Console (frontend Nuxt estático + nginx SPA) ----------
+  unifique-cloud-01:
+    image: localhost/unifique-console:latest
+    container_name: unifique-cloud-01
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.10
+    restart: always
+
+  unifique-cloud-02:
+    image: localhost/unifique-console:latest
+    container_name: unifique-cloud-02
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.11
+    restart: always
+
+  unifique-cloud-03:
+    image: localhost/unifique-console:latest
+    container_name: unifique-cloud-03
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.12
+    restart: always
+
+  # ---------- Admin Console (mesmo bundle, vhost cloud-adm) ----------
+  unifique-admin-01:
+    image: localhost/unifique-console:latest
+    container_name: unifique-admin-01
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.20
+    restart: always
+
+  unifique-admin-02:
+    image: localhost/unifique-console:latest
+    container_name: unifique-admin-02
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.21
+    restart: always
+
+  unifique-admin-03:
+    image: localhost/unifique-console:latest
+    container_name: unifique-admin-03
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.22
+    restart: always
+
+  # ---------- Backend API (Go) ----------
+  unifique-backend-01:
+    image: localhost/unifique-backend:latest
+    container_name: unifique-backend-01
+    environment:
+      - LISTEN=:8080
+      - AUTHENTIK_URL=http://10.10.90.30:9000
+      - AUTHENTIK_TOKEN=${AUTHENTIK_TOKEN}
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.60
+    restart: always
+
+  unifique-backend-02:
+    image: localhost/unifique-backend:latest
+    container_name: unifique-backend-02
+    environment:
+      - LISTEN=:8080
+      - AUTHENTIK_URL=http://10.10.90.30:9000
+      - AUTHENTIK_TOKEN=${AUTHENTIK_TOKEN}
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.61
+    restart: always
+
+  unifique-backend-03:
+    image: localhost/unifique-backend:latest
+    container_name: unifique-backend-03
+    environment:
+      - LISTEN=:8080
+      - AUTHENTIK_URL=http://10.10.90.30:9000
+      - AUTHENTIK_TOKEN=${AUTHENTIK_TOKEN}
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.62
+    restart: always
+
+  # ---------- Redis (cache/sessões do backend) ----------
+  unifique-redis-01:
+    image: docker.io/library/redis:7-alpine
+    container_name: unifique-redis-01
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.70
+    restart: always
+
+  unifique-redis-02:
+    image: docker.io/library/redis:7-alpine
+    container_name: unifique-redis-02
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.71
+    restart: always
+
+  # ---------- Authentik (IDP / SSO) ----------
+  unifique-auth-db:
+    image: docker.io/library/postgres:16-alpine
+    container_name: unifique-auth-db
+    environment:
+      - POSTGRES_DB=authentik
+      - POSTGRES_USER=authentik
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - /opt/unifique/data/authentik-db:/var/lib/postgresql/data:Z
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.40
+    restart: always
+
+  unifique-auth-redis:
+    image: docker.io/library/redis:7-alpine
+    container_name: unifique-auth-redis
+    volumes:
+      - /opt/unifique/data/authentik-redis:/data:Z
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.41
+    restart: always
+
+  unifique-auth-01:
+    image: ghcr.io/goauthentik/server:2024.10
+    container_name: unifique-auth-01
+    command: server
+    environment:
+      - AUTHENTIK_REDIS__HOST=10.10.90.41
+      - AUTHENTIK_POSTGRESQL__HOST=10.10.90.40
+      - AUTHENTIK_POSTGRESQL__USER=authentik
+      - AUTHENTIK_POSTGRESQL__NAME=authentik
+      - AUTHENTIK_POSTGRESQL__PASSWORD=${POSTGRES_PASSWORD}
+      - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY}
+      - AUTHENTIK_ERROR_REPORTING__ENABLED=false
+      - AUTHENTIK_DISABLE_UPDATE_CHECK=true
+    volumes:
+      - /opt/unifique/data/authentik/media:/media:Z
+      - /opt/unifique/data/authentik/custom-templates:/templates:Z
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.30
+    restart: always
+
+  unifique-auth-02:
+    image: ghcr.io/goauthentik/server:2024.10
+    container_name: unifique-auth-02
+    command: server
+    environment:
+      - AUTHENTIK_REDIS__HOST=10.10.90.41
+      - AUTHENTIK_POSTGRESQL__HOST=10.10.90.40
+      - AUTHENTIK_POSTGRESQL__USER=authentik
+      - AUTHENTIK_POSTGRESQL__NAME=authentik
+      - AUTHENTIK_POSTGRESQL__PASSWORD=${POSTGRES_PASSWORD}
+      - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY}
+      - AUTHENTIK_ERROR_REPORTING__ENABLED=false
+      - AUTHENTIK_DISABLE_UPDATE_CHECK=true
+    volumes:
+      - /opt/unifique/data/authentik/media:/media:Z
+      - /opt/unifique/data/authentik/custom-templates:/templates:Z
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.31
+    restart: always
+
+  unifique-auth-03:
+    image: ghcr.io/goauthentik/server:2024.10
+    container_name: unifique-auth-03
+    command: server
+    environment:
+      - AUTHENTIK_REDIS__HOST=10.10.90.41
+      - AUTHENTIK_POSTGRESQL__HOST=10.10.90.40
+      - AUTHENTIK_POSTGRESQL__USER=authentik
+      - AUTHENTIK_POSTGRESQL__NAME=authentik
+      - AUTHENTIK_POSTGRESQL__PASSWORD=${POSTGRES_PASSWORD}
+      - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY}
+      - AUTHENTIK_ERROR_REPORTING__ENABLED=false
+      - AUTHENTIK_DISABLE_UPDATE_CHECK=true
+    volumes:
+      - /opt/unifique/data/authentik/media:/media:Z
+      - /opt/unifique/data/authentik/custom-templates:/templates:Z
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.32
+    restart: always
+
+  unifique-auth-worker:
+    image: ghcr.io/goauthentik/server:2024.10
+    container_name: unifique-auth-worker
+    command: worker
+    environment:
+      - AUTHENTIK_REDIS__HOST=10.10.90.41
+      - AUTHENTIK_POSTGRESQL__HOST=10.10.90.40
+      - AUTHENTIK_POSTGRESQL__USER=authentik
+      - AUTHENTIK_POSTGRESQL__NAME=authentik
+      - AUTHENTIK_POSTGRESQL__PASSWORD=${POSTGRES_PASSWORD}
+      - AUTHENTIK_SECRET_KEY=${AUTHENTIK_SECRET_KEY}
+      - AUTHENTIK_ERROR_REPORTING__ENABLED=false
+      - AUTHENTIK_DISABLE_UPDATE_CHECK=true
+    volumes:
+      - /opt/unifique/data/authentik/media:/media:Z
+      - /opt/unifique/data/authentik/custom-templates:/templates:Z
+      - /opt/unifique/data/authentik/certs:/certs:Z
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.33
+    restart: always
+
+  # ---------- Stalwart Mail Server ----------
+  stalwart-mail:
+    image: docker.io/stalwartlabs/stalwart:latest
+    container_name: stalwart-mail
+    ports:
+      - "25:25"   # SMTP
+      - "143:143" # IMAP (STARTTLS)
+      - "465:465" # SMTPS
+      - "587:587" # Submission
+      - "993:993" # IMAPS
+      - "4190:4190" # ManageSieve
+    volumes:
+      - stalwart-config:/etc/stalwart:Z
+      - stalwart-data:/var/lib/stalwart:Z
+      - /opt/stalwart/data:/opt/stalwart:Z
+    networks:
+      unifique-net:
+        ipv4_address: 10.10.90.50
+    restart: always
+
+volumes:
+  stalwart-config:
+  stalwart-data:

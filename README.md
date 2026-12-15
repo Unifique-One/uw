@@ -44,11 +44,44 @@ A plataforma é construída sobre dois motores principais:
 | Módulo | Descrição | Status |
 |--------|-----------|--------|
 | **UW Mail** | Cliente de e-mail corporativo com caixa de entrada, enviados, rascunhos, arquivado, spam, lixeira, conversas agrupadas, pesquisa, filtros, anexos, assinaturas, identidades de envio, respostas automáticas e regras Sieve. | Em desenvolvimento |
+| **UW Cloud** | Console IaaS self-service (VMs, storage S3, rede/VPC, DNS, IAM, FinOps) — **em produção** em `https://cloud.unifique.cloud`. Código, containers e arquitetura em [`cloud/`](./cloud). | **Em produção** |
 | **UW Calendar** | Visualizações diária/semanal/mensal, eventos recorrentes, convites, disponibilidade participantes, calendários compartilhados, salas e recursos, lembretes, integração com Unifique Meet. | Planejado |
 | **UW Contacts** | Contatos pessoais e compartilhados, grupos, pesquisa, import/export vCard, integração com UW Mail e UW Calendar. | Planejado |
 | **UW Drive** | Backend oficial de arquivos usando Stalwart com JMAP File Storage (preferencial) e WebDAV (alternativo). Gerenciador próprio com upload/download, movimentação/renomeação, pesquisa, compartilhamento, permissões e quotas. | Planejado |
 | **UW Docs** | Edição colaborativa via Collabora Online integrado através do serviço `uw-wopi` (Go). Endpoints WOPI: CheckFileInfo, GetFile, PutFile, Lock, Unlock, RefreshLock. | Planejado |
 | **UW Meet** | Integração LiveKit para videoconferências, associando eventos do Stalwart a reuniões com identificadores seguros. | Planejado |
+
+---
+
+## Unifique Cloud (`cloud.unifique.cloud`)
+
+O **Unifique Cloud** é o console IaaS self-service da Unifique: provisionamento de VMs, Object Storage (S3), redes/VPC, DNS, IAM e visão FinOps — rodando em produção sobre a rede interna (`10.10.90.0/24`) atrás do nginx do host e publicado via edge VCD (`187.85.177.19`).
+
+- **Documentação completa:** [`cloud/CLOUD.md`](./cloud/CLOUD.md)
+- **Código:** frontend em `cloud/console/` (Nuxt 3) · API em `cloud/backend/` (Go)
+- **Containers:** `cloud/containers/` (podman-compose + instruções)
+- **Login:** e-mail corporativo + senha via Authentik (SSO — `cloud-auth.unifique.cloud`)
+
+### Telas
+
+| | | |
+|---|---|---|
+| ![Login](cloud/docs/screenshots/login.png) | ![Cadastro](cloud/docs/screenshots/signup.png) | ![Projetos](cloud/docs/screenshots/projects.png) |
+| Login | Criar conta | Meus projetos |
+| ![Dashboard](cloud/docs/screenshots/dashboard.png) | ![Instâncias](cloud/docs/screenshots/compute-instances.png) | ![Storage S3](cloud/docs/screenshots/storage-buckets.png) |
+| Dashboard | Instâncias VM | Object Storage (Buckets) |
+| ![Volumes](cloud/docs/screenshots/storage-volumes.png) | ![VPC](cloud/docs/screenshots/network-vpc.png) | ![Firewall](cloud/docs/screenshots/network-firewall.png) |
+| Volumes & Snapshots | VPC & Subnets | Firewall |
+| ![Load Balancers](cloud/docs/screenshots/network-loadbalancers.png) | ![DNS](cloud/docs/screenshots/dns-zones.png) | ![Serverless](cloud/docs/screenshots/serverless-functions.png) |
+| Load Balancers | Zonas DNS | Funções Serverless |
+| ![FinOps Overview](cloud/docs/screenshots/finops-overview.png) | ![FinOps Usage](cloud/docs/screenshots/finops-usage.png) | ![Limites](cloud/docs/screenshots/limits.png) |
+| FinOps — Visão de Custos | FinOps — Detalhe de Uso | Limites de consumo |
+| ![IAM Usuários](cloud/docs/screenshots/iam-users.png) | ![IAM Roles](cloud/docs/screenshots/iam-roles.png) | ![IAM Contas](cloud/docs/screenshots/iam-accounts.png) |
+| IAM — Usuários | IAM — Roles & Permissões | IAM — Contas & Domínios |
+| ![Atividades](cloud/docs/screenshots/activities.png) | ![Conta](cloud/docs/screenshots/settings-account.png) | |
+| Atividades | Configurações da conta | |
+
+> Nota: alguns endpoints da API (`/api/backend/compute/*`) ainda retornam 404 em produção — a integração CloudStack está em andamento (ver `cloud/CLOUD.md` → Pendências).
 
 ---
 

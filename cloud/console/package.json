@@ -1,0 +1,33 @@
+{
+  "name": "unifique-cloud-console",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@nuxt/ui": "^2.21.0",
+    "@pinia/nuxt": "^0.9.0",
+    "lucide-vue-next": "^0.468.0",
+    "nuxt": "^3.15.0",
+    "pinia": "^2.3.0",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "^1.2.95",
+    "@iconify-json/mdi": "^1.2.3",
+    "@nuxtjs/tailwindcss": "^6.12.2",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17"
+  },
+  "allowScripts": {
+    "esbuild@0.27.3": true,
+    "vue-demi@0.14.10": true,
+    "@parcel/watcher@2.5.6": true
+  }
+}
