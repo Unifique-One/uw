@@ -1,0 +1,33 @@
+/* Unifique Workspace Branding Palette */
+:root {
+  --unifique-indigo: #1C1085;
+  --unifique-ciano: #08CFE8;
+  --unifique-azul: #06A9EC;
+  --unifique-amarelo: #FFDB00;
+}
+
+/* CSS Variables for Bulwark theming */
+body {
+  background-color: var(--unifique-fundo, #06A9EC);
+  color: var(--unifique-texto, #1C1085);
+}
+
+.logo {
+  filter: invert(27%) sepia(55%) saturate(514%) hue-rotate(201deg) brightness(92%) contrast(94%);
+}
+
+/* Primary action buttons */
+.btn-primary {
+  background: linear-gradient(135deg, var(--unifique-azul), var(--unifique-ciano));
+  border-color: var(--unifique-ciano);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--unifique-azul-escuro, #0586c7), var(--unifique-ciano));
+}
+
+/* Sidebar navigation */
+.sidebar-nav a.active {
+  background: var(--unifique-indigo);
+  color: #fff;
+}
