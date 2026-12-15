@@ -1,0 +1,47 @@
+ARG BULWARK_IMAGE=ghcr.io/bulwarkmail/webmail:1.22.2
+FROM ${BULWARK_IMAGE}
+
+ARG UW_VERSION=dev
+ARG UW_REVISION=local
+ARG UW_BUILD_DATE=unknown
+
+LABEL org.opencontainers.image.title="UW Mail"
+LABEL org.opencontainers.image.description="UNIFIQUE WORKSPACE Mail - Bulwark personalizado com branding UNIFIQUE"
+LABEL org.opencontainers.image.vendor="Unifique"
+LABEL org.opencontainers.image.source="https://github.com/Unifique-One/uw"
+LABEL org.opencontainers.image.version="${UW_VERSION}"
+LABEL org.opencontainers.image.revision="${UW_REVISION}"
+LABEL org.opencontainers.image.created="${UW_BUILD_DATE}"
+LABEL org.opencontainers.image.base.name="ghcr.io/bulwarkmail/webmail:1.22.2"
+
+# Branding assets (replace upstream Bulwark assets)
+COPY branding/Bulwark_Favicon.svg /app/public/branding/Bulwark_Favicon.svg
+COPY branding/Bulwark_Logo_Color.png /app/public/branding/Bulwark_Logo_Color.png
+COPY branding/Bulwark_Logo_Color.svg /app/public/branding/Bulwark_Logo_Color.svg
+COPY branding/Bulwark_Logo_White.svg /app/public/branding/Bulwark_Logo_White.svg
+COPY branding/Bulwark_Logo_with_Lettering_Dark_Color.svg /app/public/branding/Bulwark_Logo_with_Lettering_Dark_Color.svg
+COPY branding/Bulwark_Logo_with_Lettering_White_and_Color.svg /app/public/branding/Bulwark_Logo_with_Lettering_White_and_Color.svg
+COPY branding/Bulwark_Logo_with_Lettering_Dark_and_Color.png /app/public/branding/Bulwark_Logo_with_Lettering_Dark_and_Color.png
+COPY branding/Bulwark_Logo_with_Lettering_White_and_Color.png /app/public/branding/Bulwark_Logo_with_Lettering_White_and_Color.png
+COPY branding/apple-touch-icon.png /app/public/apple-touch-icon.png
+
+# UW Mail branding extras
+COPY branding/uw-mail-logo.svg /app/public/branding/uw-mail-logo.svg
+COPY branding/uw-mail-icon.svg /app/public/branding/uw-mail-icon.svg
+COPY branding/favicon.svg /app/public/branding/favicon.svg
+COPY branding/theme.css /app/public/branding/uw-theme.css
+COPY branding/tokens.css /app/public/branding/uw-tokens.css
+
+# Runtime branding env
+ENV APP_NAME="Unifique Webmail"
+ENV NEXT_PUBLIC_APP_NAME="Unifique Webmail"
+ENV UW_BRANDING="unifique"
+
+EXPOSE 3000
+
+# Branding assets JSON (base64) for deterministic embedding
+COPY branding/brand-assets.b64.json /app/public/branding/brand-assets.b64.json
+COPY scripts/apply-branding.js /usr/local/bin/apply-branding.js
+USER root
+RUN node /usr/local/bin/apply-branding.js || true
+USER nextjs

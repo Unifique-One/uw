@@ -1,5 +1,5 @@
 # https://github.com/Unifique-One/uw.git
-- Unifique Workspace
+- UNIFIQUE WORKSPACE
 -------------------------------------------
 # Paleta de cores
 Índigo
@@ -11,9 +11,9 @@ Azul
 Amarelo
 #FFDB00
 -------------------------------------------
-- icone e logo oficial do Unifique Workspace: unifique-workspace.svg
+- icone e logo oficial do UNIFIQUE WORKSPACE: unifique-workspace.svg
 ------------------------------------------------------------------
-# Arquitetura recomendada - Ecossistema Unifique Workspace
+# Arquitetura recomendada - Ecossistema UNIFIQUE WORKSPACE
 - Frontend próprio · Next.js · TypeScript
 -----
 uw/
@@ -65,7 +65,7 @@ uw/
 
 ## DIRETRIZ OBRIGATÓRIA E IMUTÁVEL
 
-O Unifique Workspace NÃO utilizará Nextcloud.
+O UNIFIQUE WORKSPACE NÃO utilizará Nextcloud.
 
 É proibido instalar, integrar, adicionar como dependência ou propor Nextcloud como componente da arquitetura.
 
@@ -75,7 +75,7 @@ Não remova arquivos ou volumes externos existentes sem autorização.
 
 ## ARQUITETURA CENTRAL
 
-O Unifique Workspace será fundamentado em dois motores principais:
+O UNIFIQUE WORKSPACE será fundamentado em dois motores principais:
 
 1. LiveKit como motor de comunicação em tempo real.
 2. Stalwart como motor de e-mail, armazenamento de arquivos e colaboração corporativa.
@@ -335,7 +335,7 @@ Não modifique serviços de produção.
 
 Não invente funcionalidades concluídas.
 
-O objetivo é construir uma plataforma corporativa real, utilizando ao máximo as capacidades nativas do Stalwart, integrada ao LiveKit e com frontend inteiramente próprio do Unifique Workspace.
+O objetivo é construir uma plataforma corporativa real, utilizando ao máximo as capacidades nativas do Stalwart, integrada ao LiveKit e com frontend inteiramente próprio do UNIFIQUE WORKSPACE.
 
 Inicie a implementação.
 -------------------------------------
@@ -343,7 +343,7 @@ Inicie a implementação.
 - O Bulwark DEVE TER SEM FRONTEND COMPLETAMENTE PERSONALIZADO PENSANDO NO BRANDING DA UNIFIQUE
 ###################################33
 - Como ficaria a suíte completa
-- slogam: Unifique Workspace
+- slogam: UNIFIQUE WORKSPACE
 "Tudo conectado. Em um só lugar."
 Comunicação
 UW Meet

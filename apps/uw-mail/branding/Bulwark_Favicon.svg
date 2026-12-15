@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title"><title id="title">UW Mail</title><rect width="256" height="256" rx="62" fill="#1C1085"/>
+<path d="M43 91 Q43 75 59 75 H197 Q213 75 213 91 L128 151 Z" fill="#08CFE8"/>
+<path d="M43 105 L119 159 Q128 166 137 159 L213 105 V177 Q213 193 197 193 H59 Q43 193 43 177 Z" fill="#06A9EC"/>
+<path d="M43 177 L102 135 L119 147 L59 193 Q43 193 43 177Z" fill="#08CFE8"/>
+<path d="M213 177 L154 135 L137 147 L197 193 Q213 193 213 177Z" fill="#08CFE8"/>
+<path d="M190 35 Q196 55 216 61 Q196 67 190 87 Q184 67 164 61 Q184 55 190 35Z" fill="#FFDB00" stroke="#1C1085" stroke-width="6" stroke-linejoin="round"/></svg>

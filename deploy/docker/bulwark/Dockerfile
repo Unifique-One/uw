@@ -1,8 +1,8 @@
 FROM bulwark/bulwark:latest
 
-# Unifique Workspace Branding
+# UNIFIQUE WORKSPACE Branding
 LABEL org.opencontainers.image.title="Unifique Bulwark"
-LABEL org.opencontainers.image.description="Bulwark personalizado para Unifique Workspace"
+LABEL org.opencontainers.image.description="Bulwark personalizado para UNIFIQUE WORKSPACE"
 LABEL org.opencontainers.image.version="1.0.0"
 LABEL com.unifique.branding="true"
 LABEL com.unifique.version="1.0"
@@ -12,7 +12,7 @@ COPY ./branding /app/branding
 
 # Set environment variables for branding
 ENV UNIFIQUE_BRANDING="true"
-ENV UNIFIQUE_COMPANY="Unifique Workspace"
+ENV UNIFIQUE_COMPANY="UNIFIQUE WORKSPACE"
 ENV UNIFIQUE_COMPANY_URL="https://unifique.workspace"
 
 # Custom startup to apply branding

@@ -3,7 +3,7 @@ set -e
 
 # Apply Unifique branding to Bulwark
 if [ -d "/app/branding" ]; then
-    echo "Aplicando branding da Unify Workspace..."
+    echo "Aplicando branding da UNIFIQUE WORKSPACE..."
     
     # Copy main logo to Bulwark static assets directory
     if [ -f "/app/branding/unifique-workspace.svg" ]; then

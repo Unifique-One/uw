@@ -1,0 +1,100 @@
+/* UW MAIL branding theme for Bulwark (Next.js). Uses UNIFIQUE WORKSPACE palette. */
+:root {
+  --uw-indigo: #1C1085;
+  --uw-cyan: #08CFE8;
+  --uw-blue: #06A9EC;
+  --uw-yellow: #FFDB00;
+  --uw-bg-light: #F7F8FC;
+  --uw-surface-light: #FFFFFF;
+  --uw-border-light: #E2E5EF;
+  --uw-text-light: #182033;
+  --uw-bg-dark: #0B1020;
+  --uw-surface-dark: #131A2E;
+  --uw-border-dark: #283149;
+  --uw-text-dark: #F1F5F9;
+}
+
+/* Light theme (default) */
+:root, :root[data-theme="light"], body[data-theme="light"] {
+  --primary: var(--uw-indigo) !important;
+  --primary-foreground: #FFFFFF !important;
+  --accent: var(--uw-cyan) !important;
+  --accent-foreground: #06202A !important;
+  --ring: var(--uw-cyan) !important;
+  --background: var(--uw-bg-light) !important;
+  --foreground: var(--uw-text-light) !important;
+  --card: var(--uw-surface-light) !important;
+  --card-foreground: var(--uw-text-light) !important;
+  --muted: #EEF2FA !important;
+  --muted-foreground: #5A647A !important;
+  --border: var(--uw-border-light) !important;
+  --input: var(--uw-border-light) !important;
+  --destructive: #D83A56 !important;
+  --destructive-foreground: #FFFFFF !important;
+}
+
+/* Dark theme */
+:root.dark, :root[data-theme="dark"], body[data-theme="dark"], .dark {
+  --primary: var(--uw-cyan) !important;
+  --primary-foreground: #041018 !important;
+  --accent: var(--uw-blue) !important;
+  --accent-foreground: #FFFFFF !important;
+  --ring: var(--uw-cyan) !important;
+  --background: var(--uw-bg-dark) !important;
+  --foreground: var(--uw-text-dark) !important;
+  --card: var(--uw-surface-dark) !important;
+  --card-foreground: var(--uw-text-dark) !important;
+  --muted: #1A2340 !important;
+  --muted-foreground: #A7B3CC !important;
+  --border: var(--uw-border-dark) !important;
+  --input: var(--uw-border-dark) !important;
+}
+
+/* Brand surfaces */
+body {
+  font-feature-settings: "ss01" 1, "cv01" 1;
+}
+
+a { color: var(--uw-blue); }
+a:hover { color: var(--uw-cyan); }
+
+/* Primary actions */
+button[class*="primary"], .btn-primary, [data-variant="default"] {
+  background: linear-gradient(135deg, var(--uw-indigo), #2B2AA8) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+}
+button[class*="primary"]:hover, .btn-primary:hover, [data-variant="default"]:hover {
+  filter: brightness(1.06);
+}
+
+/* Focus visible */
+:focus-visible {
+  outline: 2px solid var(--uw-cyan) !important;
+  outline-offset: 2px;
+  box-shadow: var(--uw-focus);
+}
+
+/* Sidebar active / selection accents */
+[aria-current="page"], [data-active="true"], .active {
+  border-left-color: var(--uw-cyan) !important;
+}
+
+/* Unread indicators / small highlights */
+.badge, [class*="unread"], [class*="badge"] {
+  --badge-accent: var(--uw-yellow);
+}
+
+/* Inputs */
+input, textarea, select {
+  border-radius: 8px;
+}
+
+/* Scrollbar */
+* { scrollbar-width: thin; scrollbar-color: #9AA6C8 transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: #9AA6C8; border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: #6E7DA8; background-clip: content-box; }
+
+/* Loading accent */
+.progress, [role="progressbar"] { accent-color: var(--uw-cyan); }
