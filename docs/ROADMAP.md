@@ -21,9 +21,9 @@ Plataforma corporativa integrada construindo sobre **Stalwart First Architecture
 |----|------------|--------|--------------|
 | 2.1 | Criar repositório `uw-jmap-sdk` em Go | ❌ Pendente | Go 1.21+ |
 | 2.2 | Implementar descoberta de sessão JMAC e capabilities dinâmicas | ❌ Pendente | SDK próprio |
-| 2.3 | Autenticação segura, gerenciamento de contas, HTTP com timeout, context cancellation | ❌ Pendente | — |
-| 2.4 | Batching de chamadas JMAP, paginação, upload/download blobs | ❌ Pendente | — |
-| 2.5 | Sincronização incremental, push notifications, retry com exponential backoff | ❌ Pendente | — |
+| 2.3 | Autenticação segura, gerenciamento de contas, HTTP com timeout, context cancellation | ❌ Pendente | - |
+| 2.4 | Batching de chamadas JMAP, paginação, upload/download blobs | ❌ Pendente | - |
+| 2.5 | Sincronização incremental, push notifications, retry com exponential backoff | ❌ Pendente | - |
 | 2.6 | Testes unitários e de integração contra Stalwart local | ❌ Pendente | Stalwart running |
 
 ---

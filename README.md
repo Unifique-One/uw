@@ -21,8 +21,8 @@
 
 A plataforma é construída sobre dois motores principais:
 
-1. **LiveKit** — Motor de comunicação em tempo real (vídeo, áudio, mensageria).
-2. **Stalwart** — Motor de e-mail, armazenamento de arquivos e colaboração corporativa.
+1. **LiveKit** - Motor de comunicacao em tempo real (video, audio, mensageria).
+2. **Stalwart** - Motor de email, armazenamento de arquivos e colabocracao corporativa.
 
 ### Repositórios de referência
 - [Stalwart](https://github.com/stalwartlabs/stalwart)
@@ -62,30 +62,30 @@ A plataforma é construída sobre dois motores principais:
 
 ## Stack de Infraestrutura (K3s)
 
-- **K3s** — Distribution leve do Kubernetes
-- **containerd** — Runtime de containers
-- **PostgreSQL** — Banco de dados relacional
-- **Ceph RGW** — ou outro armazenamento S3 compatível aprovado
-- **Valkey** — Fork do Redis para filas e caching
-- **NATS JetStream** — Messaging e streaming
-- **Traefik** — Reverse proxy e balanceador de carga
-- **cert-manager** — Gestão automática de certificados TLS
-- **Keycloak** — Provedor de identidade OIDC
-- **OpenTelemetry** — Instrumentação de traces e metrics
-- **Zabbix** — Monitoramento de infraestrutura
-- **Grafana** — Dashboards de métricas
-- **Loki** — Agregação de logs
-- **Helm** — Package manager para K8s
-- **Argo CD** — Continuous delivery para K8s
-- **Terraform** — Infraestrutura como código
-- **Ansible** — Automação de configuração
+- **K3s** - Distribution leve do Kubernetes
+- **containerd** - Runtime de containers
+- **PostgreSQL** - Banco de dados relacional
+- **Ceph RGW** - ou outro armazenamento S3 compatível aprovado
+- **Valkey** - Fork do Redis para filas e caching
+- **NATS JetStream** - Messaging e streaming
+- **Traefik** - Reverse proxy e balanceador de carga
+- **cert-manager** - Gestão automática de certificados TLS
+- **Keycloak** - Provedor de identidade OIDC
+- **OpenTelemetry** - Instrumentação de traces e metrics
+- **Zabbix** - Monitoramento de infraestrutura
+- **Grafana** - Dashboards de métricas
+- **Loki** - Agregação de logs
+- **Helm** - Package manager para K8s
+- **Argo CD** - Continuous delivery para K8s
+- **Terraform** - Infraestrutura como código
+- **Ansible** - Automação de configuração
 
 > **Validar compatibilidade** dos backends de armazenamento com a versão escolhida do Stalwart.
 > **Não executar múltiplas réplicas do Stalwart** sem validar os requisitos oficiais de clustering e licenciamento.
 
 ---
 
-## Execução — Passo a Passo
+## Execução - Passo a Passo
 
 1. Analisar o repositório local `/opt/uw`
 2. Ler `docs/projeto.md` para direcionamento arquitetural
@@ -95,7 +95,7 @@ A plataforma é construída sobre dois motores principais:
 6. Criar a estrutura do `UW JMAP SDK` (Go)
 7. Preparar ambiente Stalwart isolado para desenvolvimento
 8. Implementar autenticação e conexão JMAP
-9. **UW Mail** — primeira integração funcional com Stalwart
+9. **UW Mail** - primeira integração funcional com Stalwart
 10. Integrar UW Calendar e Unifique Meet
 11. Implementar UW Contacts
 12. Implementar UW Drive
@@ -109,7 +109,7 @@ A plataforma é construída sobre dois motores principais:
 
 - Trabalhe incrementalmente, modulo por modulo.
 - Não modifique serviços de produção durante o desenvolvimento.
-- Não invente funcionalidades concluídas — utilize ao máximo as capacidades nativas do Stalwart.
+- Não invente funcionalidades concluídas - utilize ao máximo as capacidades nativas do Stalwart.
 - Objetivo: construir uma plataforma corporativa real, integrada ao LiveKit com frontend próprio Unifique Workspace.
 
 ---
