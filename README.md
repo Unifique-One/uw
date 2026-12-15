@@ -1,5 +1,7 @@
 # Unifie Workspace
 
+![Unifie Workspace Logo](assets/branding/unifique-workspace.svg "# Unifie Workspace")
+
 **Uma plataforma corporativa integrada construída sobre a arquitetura Stalwart First, com comunicação em tempo real via LiveKit, frontend próprio Next.js/TypeScript e ecossistema de serviços nativos.**
 
 > **Aviso importante:** O Unifique Workspace **NÃO** utiliza Nextcloud. Todas as referências ao Nextcloud foram removidas e a arquitetura está fundamentada em Stalwart como backend único de e-mail, arquivos e colaboração.
