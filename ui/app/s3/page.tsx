@@ -132,7 +132,7 @@ export default function Page(){
    <label>Access Key<input autoComplete="off" required value={access} onChange={e=>setAccess(e.target.value)}/></label>
    <label>Secret Key<input autoComplete="new-password" required type={show?"text":"password"} value={secret} onChange={e=>setSecret(e.target.value)}/></label>
    <button type="button" className="s3-show" onClick={()=>setShow(x=>!x)}>{show?"Ocultar":"Mostrar"} Secret Key</button>
-   <p className="s3-endpoint"><span>Endpoint S3</span><strong>s3.unifique.cloud</strong></p>
+   <p className="s3-endpoint"><span>Endpoint S3</span><strong>s3.unifique.cloud · us-east-1</strong></p>
    <button type="submit" className="s3-primary s3-connect-button" disabled={busy||!access||!secret}>{busy?<><span className="s3-spinner" aria-hidden="true"/>Validando…</>:"Conectar"}</button>
    <small>As chaves são enviadas ao servidor para criar uma sessão temporária. O navegador não as salva.</small>
   </form>:<section className="s3-browser">
