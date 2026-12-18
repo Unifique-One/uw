@@ -1,0 +1,87 @@
+.dv{--line:1px solid var(--uw-border);color:var(--uw-text);font-size:14px}
+.dv :is(button,a,select){cursor:pointer}
+.dv button:disabled{opacity:.5;cursor:default}
+.dv :focus-visible{outline:2px solid var(--uw-blue);outline-offset:2px}
+.dv :is(button,a,h1,h1 span,nav,.drive-icon),.dv-head,.dv-search,.dv-line,.dv-path,.dv-path span,.dv-switch,.dv-bulk,.dv-foot,.dv-progress,.dv-dialog header,.dv article{display:flex;align-items:center;gap:10px;min-width:0}
+.dv :is(button,a){padding:8px;border-radius:10px;font-weight:550;justify-content:center}
+.dv :is(button,a):hover{background:var(--uw-surface-3)}
+.dv svg{flex:none}
+.dv-head{flex-wrap:wrap;margin-bottom:20px}
+.dv h1{font-size:23px;font-weight:750;letter-spacing:-.7px;margin-right:24px}
+.dv h1 span{background:var(--uw-indigo);color:var(--uw-cyan);padding:11px;border-radius:15px}
+.dv-search{flex:1;min-width:215px;border:var(--line);background:var(--uw-surface);padding:12px 15px;border-radius:24px;color:var(--uw-muted)}
+.dv-search input{width:100%;outline:none!important;color:var(--uw-text)}
+.dv-search:focus-within{border-color:var(--uw-blue)}
+.dv-search kbd{padding:0 7px;border:var(--line);border-radius:5px}
+.dv .dv-btn,.dv .dv-primary,.dv .dv-danger{border:var(--line);padding:11px 16px;border-radius:14px;background:var(--uw-surface)}
+.dv .dv-primary,.dv .dv-primary:hover,.dv .dv-danger,.dv .dv-danger:hover{background:var(--uw-indigo);color:white;border-color:transparent}
+.dv .dv-primary:hover,.dv .dv-danger:hover{filter:brightness(1.3)}
+.dv .dv-danger,.dv .dv-danger:hover{background:#ae2443}
+.dv-shell{display:grid;grid-template-columns:214px minmax(0,1fr);border:var(--line);border-radius:22px;background:var(--uw-surface);min-height:600px;overflow:hidden}
+.dv nav{flex-direction:column;align-items:stretch;padding:22px 12px;gap:4px;background:var(--uw-surface-2)}
+.dv nav button{justify-content:start;padding:12px;white-space:nowrap;font-size:13px}
+.dv nav [aria-current],.dv-switch [aria-pressed=true],.dv article[data-selected=true],.dv-notice,.dv-progress{background:var(--uw-brand-soft);color:var(--uw-brand-text)}
+.dv-quota{margin:auto 10px 12px;font-size:12px}
+.dv progress{display:block;width:100%;height:7px;accent-color:var(--uw-blue);margin-bottom:10px}
+.dv-body{padding:20px 24px;min-width:0;position:relative}
+.dv-body.dragging:after{content:'Solte aqui para enviar';position:absolute;inset:10px;background:var(--uw-surface);border:2px dashed var(--uw-blue);border-radius:16px;display:grid;place-items:center;font-size:20px;pointer-events:none}
+.dv-line,.dv-dialog header,.dv-foot,.dv-progress{justify-content:space-between}
+.dv-path{overflow:auto;font-size:18px}
+.dv-path button,.dv-file strong,.dv-file small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv-path button,.dv-path span{flex:none;max-width:220px}
+.dv-switch{border:var(--line);border-radius:12px;gap:1px}
+.dv-filters,.dv-bulk,.dv-foot{flex-wrap:wrap;margin-top:12px}
+.dv select,.dv-dialog input{background:var(--uw-surface);padding:9px;border:var(--line);border-radius:10px;max-width:100%}
+.dv-bulk,.dv-list article{padding:8px 6px;border-bottom:var(--line);font-size:13px}
+.dv input[type=checkbox]{width:16px;height:16px;accent-color:var(--uw-indigo);flex:none}
+.dv article:hover{background:var(--uw-surface-2)}
+.dv .dv-file{flex:1;text-align:left;justify-content:start;padding:4px}
+.dv-file span:last-child{min-width:0}
+.dv small,.dv-note,.dv-size,.dv-empty p{display:block;color:var(--uw-muted);font-size:12px;font-weight:400}
+.dv .drive-icon{padding:10px;border-radius:12px;background:var(--uw-brand-soft);color:var(--uw-brand-text);flex:none}
+.dv .k-folder{color:var(--uw-blue)}
+.dv .k-image{color:#128971;background:#dffaf4}
+.dv .k-pdf{color:#b83047;background:#ffebed}
+.dv-star[aria-pressed=true] svg{fill:var(--uw-yellow);stroke:#916600}
+.dv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(205px,100%),1fr));gap:12px;padding-top:16px}
+.dv-grid article{display:grid;grid-template-columns:auto 1fr auto auto;border:var(--line);border-radius:16px;padding:12px;gap:6px}
+.dv-grid .dv-file{grid-column:1/-1;grid-row:1;flex-direction:column;align-items:stretch}
+.dv-grid :is(img,.drive-icon){height:120px;object-fit:contain;justify-content:center;border-radius:12px}
+.dv-grid .drive-icon svg{width:46px;height:46px}
+.dv-empty{display:grid;justify-items:center;text-align:center;gap:14px;padding:60px 0}
+.dv-empty>svg{max-width:180px}
+.dv h2{font-size:19px;font-weight:700;overflow-wrap:anywhere}
+.dv-note,.dv-progress,.dv-notice,.dv-error{padding:12px;border-radius:12px;margin:10px 0;overflow-wrap:anywhere}
+.dv-error{background:#ffebed;color:#961735}
+.dv-dialog{margin:auto;width:min(440px,94vw);max-height:90dvh;overflow:auto;background:var(--uw-surface);color:var(--uw-text);border:var(--line);border-radius:22px;padding:24px;overflow-wrap:anywhere}
+.dv-dialog.wide{width:min(960px,95vw)}
+.dv-dialog::backdrop{background:#09063588;backdrop-filter:blur(4px)}
+.dv-dialog :is(section,form,label),.dv-actions{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.dv-actions :is(button,a){justify-content:start;padding:11px}
+.dv-grant,.dv-foot{border-top:var(--line);padding-top:14px}
+.dv-preview{display:grid;place-items:center;overflow:auto;max-height:65dvh;background:var(--uw-surface-2);border-radius:12px;padding:10px}
+.dv-preview :is(img,video,iframe,pre){max-height:62dvh;max-width:100%;object-fit:contain}
+.dv-preview iframe{width:100%;height:62dvh}
+.dv-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;justify-self:start}
+@media(max-width:1050px){
+.dv-shell{display:block}
+.dv nav{flex-direction:row;overflow:auto;padding:8px}
+.dv nav button{flex:none}
+.dv-quota{display:none}
+.dv-search{order:4;flex-basis:100%}
+.dv h1{flex:1;margin:0}
+}
+@media(max-width:620px){
+.dv-head{gap:6px}
+.dv h1{font-size:17px;gap:5px}
+.dv h1 span{display:none}
+.dv-head button{padding:10px 8px;font-size:12px;gap:4px}
+.dv-body,.dv-dialog{padding:12px}
+.dv article,.dv-bulk,.dv-line{gap:4px}
+.dv-list .dv-size,.dv-list .drive-icon{display:none}
+.dv .dv-file{font-size:12px}
+.dv select{font-size:12px;padding:7px;max-width:48%}
+.dv-dialog select{max-width:100%}
+.dv-path{font-size:15px}
+.dv-foot{font-size:12px}
+}

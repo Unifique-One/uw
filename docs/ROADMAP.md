@@ -5,6 +5,63 @@ Plataforma corporativa integrada construindo sobre **Stalwart First Architecture
 
 ---
 
+## Aplicações e tecnologias principais (stack oficial)
+
+| Aplicação | Engine principal | Finalidade | Status |
+|---|---|---|---|
+| UW Mail | Stalwart + Bulwark | E-mail corporativo | pendente |
+| UW Meet | LiveKit | Videoconferências | **em produção** |
+| UW Chat | Matrix Synapse | Mensagens corporativas | pendente |
+| UW Calendar | Stalwart | Calendários e eventos | pendente |
+| UW Contacts | Stalwart | Agenda de contatos | pendente |
+| UW Drive | OpenCloud | Armazenamento de arquivos | pendente |
+| UW Docs | Collabora Online | Documentos de texto | pendente |
+| UW Sheets | Collabora Online | Planilhas | pendente |
+| UW Slides | Collabora Online | Apresentações | pendente |
+| [UW Sign](#37-uw-sign) | Documenso | Assinaturas eletrônicas | Planejado |
+| [UW Whiteboard](#38-uw-whiteboard) | Excalidraw + Excalidraw Room | Quadro colaborativo | Planejado |
+| [UW Vault](#36-uw-vault) | Vaultwarden | Cofre privado por conta | Planejado |
+| UW Search | OpenSearch | Busca unificada | pendente |
+| UW Notes | Tiptap + Yjs | Anotações colaborativas | pendente |
+| UW Forms | Formbricks | Formulários e pesquisas | pendente |
+| UW Bookings | Stalwart (nativo) ou Cal.com | Agendamento de serviços | pendente |
+| UW Voice | Asterisk + LiveKit SIP | Telefonia corporativa | pendente |
+| UW Tasks | Vikunja | Gerenciamento de tarefas | pendente |
+| UW Projects | OpenProject | Gerenciamento de projetos | pendente |
+| UW AI | Go + APIs de LLM | Assistente de inteligência artificial | pendente |
+| UW Console | Go + Next.js | Administração do Workspace | **frontend no ar** |
+| UW Auth | Keycloak | Identidade, SSO e MFA | **em produção** |
+
+### Suíte: frontend x backend
+
+| Aplicação | Frontend | Backend |
+|---|---|---|
+| UW Mail | Bulwark personalizado | Stalwart |
+| UW Calendar | Next.js + FullCalendar | Stalwart |
+| UW Contacts | Next.js + Tailwind CSS | Stalwart |
+| UW Bookings | Next.js | Stalwart |
+
+### Suíte de produtividade (OpenCloud + Collabora)
+
+- **UW Drive**: OpenCloud (armazenamento de arquivos) com protocolo **WOPI**.
+- **Collabora Online**: engine de edição colaborativa via WOPI.
+  - UW Docs: DOCX / ODT
+  - UW Sheets: XLSX / ODS
+  - UW Slides: PPTX / ODP
+
+### Decisões de arquitetura registradas
+
+- **UW Bookings**: avaliar primeiro os recursos nativos do **Stalwart** antes de
+  instalar o Cal.com - reduz a complexidade operacional.
+- **UW Auth = Keycloak**: já em produção no cluster como IAM interno (controle
+  e segurança das contas; nunca exposto ao cliente).
+- **UW Meet = LiveKit**: já em produção (vídeo, sala flutuante, 30+ participantes,
+  freemium com limite de 10 min no plano gratuito).
+- **Freemium**: plano gratuito acessa UW Notes, UW Meet (10 min), UW Calendar e
+  UW Docs; planos pagos liberam o workspace completo.
+
+---
+
 ## Phase 1: Fundação & Infraestrutura
 | ID | Entregável | Status | Dependências |
 |----|------------|--------|--------------|
@@ -30,6 +87,9 @@ Plataforma corporativa integrada construindo sobre **Stalwart First Architecture
 
 ## Phase 3: Módulos Funcionais
 ### 3.1 UW Mail
+
+Candidato local v0.3.1. O correio interno usa o identificador do Keycloak para separar caixas no PostgreSQL. A entrega entre contas precisa de homologação com dois usuários, incluindo tentativas de leitura e alteração cruzadas. Sessões antigas sem identificador exigem novo login. A integração Stalwart e Bulwark, recebimento externo e SMTP continuam pendentes.
+
 - [ ] Cliente corporativo próprio com identidade visual Unifique
 - [ ] Caixa de entrada, enviados, rascunhos, arquivado, spam, lixeira
 - [ ] Conversas agrupadas, pesquisa, filtros, anexos
@@ -50,6 +110,9 @@ Plataforma corporativa integrada construindo sobre **Stalwart First Architecture
 - [ ] Integração com UW Mail e UW Calendar
 
 ### 3.4 UW Drive
+
+Candidato local v0.3.1. O catálogo PostgreSQL organiza o bucket próprio do Drive. Homologar upload sem sobrescrita, versões, busca, favoritos, lixeira, ZIP e convites de leitura com revogação antes da publicação.
+
 - [ ] Stalwart como backend oficial de arquivos
 - [ ] JMAP File Storage como protocolo preferencial, WebDAV alternativa
 - [ ] Gerenciador próprio: upload/download, movimentação/renomeação, pesquisa, compartilhamento
@@ -63,7 +126,69 @@ Plataforma corporativa integrada construindo sobre **Stalwart First Architecture
 - [ ] Proteção contra sobrescrita concorrente e perda de dados
 - [ ] Tokens WOPI com validade limitada e escopo restrito
 
+### 3.6 UW Vault
+
+[Referência técnica e critérios de homologação](uwvault.md) · [Observabilidade](observabilidade.md)
+
+O serviço `unifique-uwvault` usará uma instalação centralizada do Vaultwarden no K3s. Cada conta terá um cofre privado, com criptografia e desbloqueio no cliente. A rota `/vault` já existe como interface inicial. A integração com o motor está pendente.
+
+| Etapa | Entrega e critério de aceite |
+|---|---|
+| 3.6.1 Descoberta | Selecionar versões do Vaultwarden e dos clientes compatíveis. Validar licenças, AGPL-3.0, marcas, APIs de convite e suporte a SSO. Registrar as limitações antes da implantação. |
+| 3.6.2 Infraestrutura | Avaliar o namespace `uw-vault`, o domínio `vault.unifique.cloud` e PostgreSQL com banco e usuário dedicados ao serviço. Validar TLS, WebSocket, volumes, anexos, configuração e chaves do servidor. Restringir a administração à rede autorizada. |
+| 3.6.3 Provisionamento | Integrar eventos do UW Core por identificador imutável. Processar convites de forma assíncrona, idempotente e auditável. Testar ativação, suspensão, reativação, revogação, exportação e exclusão. O cliente inicializa o cofre. |
+| 3.6.4 Experiência | Aplicar o design Unifique em `/vault`, com pt-BR, temas claro e escuro e navegação responsiva. Homologar busca local, pastas, gerador, notas seguras, importação, exportação e sincronização nos clientes selecionados. |
+| 3.6.5 Segurança | Distinguir login no Workspace e desbloqueio do cofre. Preservar o fluxo nativo se o SSO for incompatível. Validar MFA, bloqueio automático, recuperação, WebAuthn e passkeys conforme suporte. Documentar retenção, dados offline e metadados acessíveis ao servidor. |
+| 3.6.6 Empresas, opcional | Testar organizações, coleções, convites, permissões e revogação sem conceder aos administradores acesso ao cofre pessoal. Homologar múltiplas réplicas antes de escalar. |
+| 3.6.7 Produção | Validar CI/CD, reversão, renovação de TLS, alertas Logz.io e restauração conjunta de banco, volumes, configurações e chaves. Avaliar Dell ECS S3 para backups criptografados. Definir RPO e RTO com base em testes. |
+
+**Critérios obrigatórios de liberação**
+
+- [ ] Com contas sintéticas A e B, comprovar isolamento de itens, anexos, sessões e APIs, inclusive após repetição do provisionamento.
+- [ ] Confirmar que o servidor não recebe senhas mestras em texto simples e que banco, backups, logs e telemetria não expõem conteúdo descriptografado.
+- [ ] Impedir leitura automática pelo UW AI, indexação de credenciais e uso dos cofres pessoais como fonte de segredos do UW Automate.
+- [ ] Documentar recuperação da identidade e do cofre separadamente. Validar restauração, licenças, privacidade e autorização de produção.
+
+### 3.7 UW Sign
+
+[Referência técnica e critérios de homologação](uwsign.md) · [Observabilidade](observabilidade.md)
+
+O UW Sign usará exclusivamente o Documenso. O serviço `unifique-uwsign` será centralizado no K3s, com um ambiente lógico privado por conta. A rota `/sign` já tem uma interface inicial. A integração com o Documenso e o envio de solicitações ainda estão pendentes.
+
+| Etapa | Entrega e critério de aceite |
+|---|---|
+| 3.7.1 Descoberta | Registrar a versão ou o commit do Documenso avaliado. Comparar Community e Enterprise quanto a SSO, APIs, provisionamento, personalização e assinatura incorporada. Revisar AGPL-3.0, uso comercial, LGPD e requisitos jurídicos brasileiros por modalidade. |
+| 3.7.2 Infraestrutura | Avaliar `uw-sign`, `sign.unifique.cloud` e PostgreSQL. Homologar Ingress, TLS, SMTP, armazenamento privado, certificado de teste, backups e alertas Logz.io. Validar o Dell ECS S3 antes de adotá-lo. |
+| 3.7.3 Isolamento por conta | Vincular a identidade do Workspace a um identificador imutável. Provisionar por eventos e APIs oficiais, com repetição segura, permissões, cotas e auditoria. Testar suspensão, reativação, revogação e exclusão. |
+| 3.7.4 Identidade visual | Integrar `/sign` ao design Unifique em pt-BR. Validar painel, editor, página do signatário, conclusão e e-mails em telas móveis e desktop, respeitando a licença da edição selecionada. |
+| 3.7.5 Assinatura eletrônica | Preservar o PDF original. Configurar signatários, campos e ordem de assinatura. Registrar identificação, consentimento, assinatura, recusa, cancelamento e expiração. Disponibilizar o PDF final, a trilha de auditoria e o relatório de conclusão. |
+| 3.7.6 Assinatura digital | Avaliar PAdES, integridade do PDF, cadeia de certificação, revogação e rotação de chaves. Distinguir o selo da plataforma do certificado pessoal do signatário. ICP-Brasil e carimbo de tempo RFC 3161 permanecem como expansões futuras. |
+| 3.7.7 Empresas | Homologar organizações, equipes, modelos compartilhados, permissões, APIs e alta disponibilidade conforme a edição licenciada. Verificar assinaturas de webhooks e impedir o reprocessamento de eventos repetidos. |
+| 3.7.8 Produção | Exigir homologação jurídica, comercial e de segurança. Validar carga autorizada, reversão de versão, recuperação de desastres, procedimentos operacionais e atualizações de segurança. |
+
+**Critérios obrigatórios de liberação**
+
+- [ ] Usar somente contas, PDFs e certificados de homologação. Comprovar que A e B não acessam documentos, modelos, evidências, objetos, sessões ou APIs uma da outra.
+- [ ] Testar links expirados e revogados, troca de identificadores e falhas de entrega. Confirmar que documentos, tokens, credenciais e chaves privadas ficam fora da telemetria.
+- [ ] Validar múltiplas assinaturas e detectar alterações posteriores. Diferenciar o relatório de conclusão do certificado digital. Só oferecer assinatura qualificada após comprovação técnica e jurídica.
+- [ ] Restaurar banco, documentos e evidências de forma consistente. Revalidar a integridade e as assinaturas após a restauração.
+
 ---
+
+### 3.8 UW Whiteboard
+
+[Especificação e critérios de homologação](whiteboard.md) · [Observabilidade](observabilidade.md)
+
+A rota `/whiteboard` usará exclusivamente o Excalidraw como editor, com identidade Unifique. O serviço proposto `unifique-uwwhiteboard` ficará no namespace `uw-whiteboard` do K3s. Validar DNS e TLS de `whiteboard.unifique.cloud` antes da publicação.
+
+| Fases | Entrega e critério de aceite |
+|---|---|
+| 01 a 02 | Inventariar o ambiente, fixar versões e revisar licenças. Integrar o editor à sessão do Workspace e testar diagramas Mermaid, teclado, toque e temas Unifique. |
+| 03 a 05 | Provisionar um espaço privado por cliente. Persistir metadados no PostgreSQL e objetos privados no Dell ECS S3. Validar salvamento automático, reconexão, conflitos e recuperação após falha. |
+| 06 a 07 | Homologar Excalidraw Room, presença e edição simultânea. Autorizar cada conexão e operação. Testar leitura, edição, expiração e revogação durante a sessão. |
+| 08 a 09 | Restaurar versões e organizar bibliotecas e modelos. Validar importações, sanitização e exportação para PNG, SVG, PDF e Excalidraw. |
+| 10 a 11 | Usar exclusivamente Logz.io para observabilidade, sem conteúdo dos quadros ou credenciais. Validar LGPD, limites de carga e isolamento entre clientes na API, salas, histórico e S3 com duas contas de QA. |
+| 12 | Testar restauração consistente do banco e dos objetos, CI/CD, reversão e alertas. Publicar somente após homologação e autorização. |
 
 ## Phase 4: Integração & Experiência do Usuário
 | ID | Entregável | Status |
@@ -81,7 +206,7 @@ Plataforma corporativa integrada construindo sobre **Stalwart First Architecture
 | 5.1 | Criar Helm Charts para deployment K3s de todos os serviços | ❌ Pendente |
 | 5.2 | Configurar Argo CD para gestão contínua de aplicações | ❌ Pendente |
 | 5.3 | Implementar OpenTelemetry em todos os services (traces, metrics) | ❌ Pendente |
-| 5.4 | Integrar Zabbix + Grafana + Loki para monitoring e log aggregation | ❌ Pendente |
+| 5.4 | Integrar Logz.io para logs, métricas e rastreamento distribuído | ❌ Pendente |
 | 5.5 | Validar compatibilidade backends de storage (Ceph RGW, S3) com Stalwart | ❌ Pendente |
 | 5.6 | Executar testes de carga e documentar resultados | ❌ Pendente |
 

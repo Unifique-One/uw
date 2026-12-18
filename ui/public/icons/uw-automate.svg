@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="UW Automate"><rect x="4" y="4" width="120" height="120" rx="27" fill="#08CFE8"/><rect x="26" y="32" width="28" height="22" rx="6" fill="#1C1085"/>
+<rect x="74" y="32" width="28" height="22" rx="6" fill="#06A9EC"/>
+<rect x="50" y="74" width="28" height="22" rx="6" fill="#FFDB00"/>
+<path d="M54 43 h20 M40 54 l14 20 M88 54 l-14 20" stroke="#1C1085" stroke-width="5" stroke-linecap="round" opacity="0.5" fill="none"/></svg>
