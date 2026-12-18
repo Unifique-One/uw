@@ -8,6 +8,7 @@ const modules = [
   { name: "Mail", href: "/mail", icon: "/icons/uw-mail.svg", desc: "E-mail corporativo" },
   { name: "Calendar", href: "/calendar", icon: "/icons/uw-calendar.svg", desc: "Agenda e eventos" },
   { name: "Drive", href: "/drive", icon: "/icons/uw-drive.png", desc: "Arquivos e pastas" },
+  { name: "S3", href: "/s3", icon: "/icons/uw-s3.svg", desc: "Buckets do Dell ECS" },
   { name: "Chat", href: "/chat", icon: "/icons/uw-chat.svg", desc: "Mensagens da equipe" },
   { name: "Meet", href: "/meet", icon: "/icons/uw-meet.svg", desc: "Videoconferências" },
   { name: "Docs", href: "/docs", icon: "/icons/uw-docs.svg", desc: "Documentos online" },

@@ -20,6 +20,7 @@ import (
 	"unifique-api/apps/mail"
 	"unifique-api/apps/meet"
 	"unifique-api/apps/notes"
+	"unifique-api/apps/s3"
 	"unifique-api/apps/tasks"
 	"unifique-api/internal/appstore"
 	"unifique-api/internal/telemetry"
@@ -76,6 +77,10 @@ func main() {
 	http.HandleFunc("/api/contacts/", contacts.Handler)
 	http.HandleFunc("/api/drive", drive.Handler)
 	http.HandleFunc("/api/drive/", drive.Handler)
+	http.HandleFunc("/api/s3", s3.Handler)
+	http.HandleFunc("/api/s3/", s3.Handler)
+	http.HandleFunc("/s3", s3.Handler)
+	http.HandleFunc("/s3/", s3.Handler)
 	http.HandleFunc("/drive", drive.Handler)
 	http.HandleFunc("/drive/", drive.Handler)
 	// UW Chat: DMs em tempo real (SSE). Rotas nas duas formas (strip /api).

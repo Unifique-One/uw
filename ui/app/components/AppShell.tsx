@@ -20,6 +20,7 @@ const NAV = [
   { label: "UW Chat", href: "/chat", icon: "chat" },
   { label: "UW Meet", href: "/meet", icon: "meet" },
   { label: "UW Drive", href: "/drive", icon: "drive" },
+  { label: "UW S3", href: "/s3", icon: "s3" },
   { label: "UW Docs", href: "/docs", icon: "docs" },
   { label: "UW Tasks", href: "/tasks", icon: "tasks" },
   { label: "UW AI", href: "/ai", icon: "ai" },
@@ -37,6 +38,7 @@ function Icon({ name, className = "w-5 h-5" }: { name: string; className?: strin
     case "chat": return <svg {...common} viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>;
     case "meet": return <svg {...common} viewBox="0 0 24 24"><rect x="2" y="7" width="14" height="10" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg>;
     case "drive": return <svg {...common} viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>;
+    case "s3": return <svg {...common} viewBox="0 0 24 24"><path d="M4 7h16v10H4z"/><ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 12c0 1.7 3.6 3 8 3"/></svg>;
     case "docs": return <svg {...common} viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>;
     case "tasks": return <svg {...common} viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m4 6 1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>;
     case "ai": return <svg {...common} viewBox="0 0 24 24"><path d="m12 3 1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M19 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1z"/></svg>;
@@ -213,9 +215,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <main className="flex-1 min-w-0 flex flex-col justify-between">
-          <div className={`w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 ${pathname === "/drive" ? "max-w-[1560px]" : "max-w-6xl"}`}>
+          <div className={`w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 ${pathname === "/drive" || pathname === "/s3" ? "max-w-[1560px]" : "max-w-6xl"}`}>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              {pathname !== "/drive" && pathname !== "/mail" && <button onClick={() => setSearchOpen(true)} className="flex-1 flex items-center justify-between bg-[var(--uw-surface)] border border-[var(--uw-border)] hover:border-[var(--uw-accent)]/60 rounded-2xl px-4 py-3 shadow-[0_2px_10px_var(--uw-shadow-soft)] transition text-left group">
+              {pathname !== "/drive" && pathname !== "/mail" && pathname !== "/s3" && <button onClick={() => setSearchOpen(true)} className="flex-1 flex items-center justify-between bg-[var(--uw-surface)] border border-[var(--uw-border)] hover:border-[var(--uw-accent)]/60 rounded-2xl px-4 py-3 shadow-[0_2px_10px_var(--uw-shadow-soft)] transition text-left group">
                 <div className="flex items-center gap-3">
                   <span className="text-[var(--uw-muted-2)] group-hover:text-[var(--uw-accent)] transition"><Icon name="search" className="w-4 h-4" /></span>
                   <span className="text-sm text-[var(--uw-muted)]">Pesquisar no Workspace...</span>
