@@ -83,3 +83,27 @@ Contrato sugerido com checagem de capability:
 | DELETE | /api/s3/object-version?bucket=...&key=...&versionId=... | Excluir versão autorizada |
 
 A documentação Dell ECS 3.6.2 lista endpoints S3 para versionamento de bucket, listagem de versões e políticas CORS e bucket, além de DELETE Bucket. Lifecycle tem suporte limitado às regras de expiração e não se aplica a buckets habilitados para filesystem. Object Lock também aparece na matriz documentada. Isso não confirma a versão ECS instalada nem as regras do gateway da Unifique. Validar cada operação e permissão com o time ECS, usando bucket de laboratório, antes de liberar a capability no backend. Consulte a [matriz de compatibilidade S3 do Dell ECS](https://www.dell.com/support/manuals/en-us/ecs-appliance-software-with-encryption/ecs_pub_data_access_guide_3_3_to_3_6/s3-api-supported-and-unsupported-features?guid=guid-e21545d1-8529-4e72-a49a-ee0834a201a9) e o [guia de acesso a dados S3 do Dell ECS](https://www.dell.com/support/manuals/en-us/ecs-appliance-/ecs_pub_data_access_guide_3_3_to_3_6/s3).
+
+### Operações de gestão inspiradas em um S3 Manager
+
+A interface do UW S3 cobre os fluxos de navegação e gestão comuns em um console S3: alternar credenciais temporárias do próprio usuário, listar/criar/excluir buckets, editar política do bucket, pesquisar/ordenar/paginar objetos, enviar arquivos e pastas, baixar itens selecionados como ZIP, pré-visualizar formatos seguros, excluir itens em lote, gerar links temporários, verificar acesso público, exibir metadados e navegar por versões. Cada ação mutável ou que gera URL fica atrás de uma capability individual.
+
+O backend deverá fornecer contrato para essas operações, além das configurações de bucket já listadas:
+
+| Capability | API necessária | Observação de segurança |
+|---|---|---|
+| objectMetadata | HEAD Object | Não retornar credenciais ou metadados internos do sistema fora do escopo autorizado |
+| objectPreview | GET em streaming | Allowlist de MIME, disposition inline segura, CSP/nosniff e limite de tamanho |
+| downloadZip | POST de chaves autorizadas | Streaming ZIP, limite de objetos e bytes, validação item a item |
+| deleteObjects | POST/DELETE em lote | Confirmação na UI, resultado por chave e nunca excluir versões sem escolha explícita |
+| presignedDownload | POST com validade curta | Host público assinado deve ser exatamente o gateway HTTPS aprovado. Não registrar URL completa |
+| publicAccessCheck | GET policy/ACL e teste seguro | Distinguir ACL, política e acesso anônimo. Não testar acesso destrutivo nem inferir publicidade apenas por HEAD autenticado |
+| folderUpload | PUT para cada chave relativa | Preservar caminho relativo e Unicode, evitar sobrescrita sem confirmação clara |
+| objectTags | GET/PUT/DELETE tagging | Permissões por objeto e limites do ECS |
+| bucketTags | GET/PUT tagging | Exibir apenas após validação do gateway |
+| lifecycle | GET/PUT lifecycle | O guia ECS 3.6.2 documenta expiração, sem ações de arquivamento, e exclui buckets filesystem-enabled |
+| cors | GET/PUT/DELETE CORS | Validar origens, métodos e headers com a equipe de segurança |
+| objectLock | GET/PUT bucket/object lock | Mudanças de retenção podem ser irreversíveis. Requer autorização, confirmação reforçada e validação do tipo de bucket |
+| encryption | GET/PUT encryption | Refletir a política efetiva do ECS, não sugerir que a UI controla as chaves corporativas |
+
+Usar a feature discovery para responder apenas capabilities realmente implementadas, permitidas para a credencial ativa e liberadas no gateway. A ausência da capability mantém o controle desabilitado e indica que ela ainda não está disponível. O backend deverá rejeitar chamadas mesmo que alguém fabrique uma requisição da interface.
