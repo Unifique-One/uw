@@ -2,7 +2,7 @@
 
 ## Endpoints e fronteiras
 
-O endpoint de dados contratado é https://api-ecs-s3.unifique.cloud. O console de gerenciamento https://ecs-mgm.redeunifique.com.br:8443 está atrás da VPN e não faz parte do fluxo do cliente. O Workspace usa apenas as Access Keys e Secret Keys fornecidas pelo cliente. Não pedir região, namespace, URL ou credencial administrativa.
+O endpoint S3 nativo de produção é https://s3.unifique.cloud. O API Gateway/load balancer direciona as chamadas HTTPS para o Dell ECS. O console de gerenciamento https://ecs-mgm.redeunifique.com.br:8443 está atrás da VPN e não faz parte do fluxo do cliente. O Workspace usa apenas as Access Keys e Secret Keys fornecidas pelo cliente.
 
 A API deve manter o endpoint fixo no servidor, falar com o S3 por TLS validado e usar o SDK Go compatível já adotado no repositório (minio-go). Não implementar assinatura SigV4 manual. Confirmar a compatibilidade com Dell ECS e assinatura, região e endereçamento com a equipe que tem acesso à VPN antes de produção.
 
@@ -18,7 +18,7 @@ A conexão tenta ListBuckets. Chaves válidas com permissão apenas em buckets e
 
 - Validar a sessão do Workspace e exigir subject imutável. Rejeitar sessões legadas sem subject com mensagem para novo login.
 - Receber credenciais apenas no corpo TLS da requisição de conexão. Rejeitar campos extras. Nunca registrá-las em logs, erros, traces, métricas, cookies ou telemetria.
-- Fixar https://api-ecs-s3.unifique.cloud no servidor. Desabilitar redirect HTTP e verificar certificado TLS.
+- Fixar https://s3.unifique.cloud no servidor. Usar a região de assinatura validada pelo S3 Browser (`us-east-1`), desabilitar redirect HTTP e verificar certificado TLS.
 - Configurar timeout por operação e uma política de timeout de sessão claramente comunicada. Revogar no logout, na desconexão e após expiração.
 - Documentar que sessões em memória se perdem no reinício e não compartilham estado entre réplicas. Antes de escalar, escolher armazenamento efêmero cifrado e TTL ou manter afinidade e uma réplica. Não persistir chaves em texto claro.
 - Limitar tentativas e conexões por usuário, proteger contra CSRF e impedir que identificadores recebidos no corpo definam outro usuário ou tenant.
@@ -49,7 +49,7 @@ A conexão tenta ListBuckets. Chaves válidas com permissão apenas em buckets e
 - Com acesso à VPN, validar em tenant e buckets de laboratório a versão do ECS, assinatura, região, path/virtual-host addressing, namespace, IAM ACLs, ListBuckets, ListObjectsV2, HEAD, GET Range, PUT, Unicode, multipart, cancelamento e erros.
 - Testar duas contas Workspace e duas chaves com permissões diferentes. Comprovar que sessão, bucket e objeto de uma conta não são reutilizáveis pela outra.
 - Publicar apenas métricas agregadas e logs sem chaves, conteúdo ou URLs assinadas. Enviar observabilidade ao Logz.io conforme padrão existente.
-- Manter rotas frontend/backend na mesma origem. Testar TLS externo para api-ecs-s3.unifique.cloud e comportamento da API quando o endpoint está inacessível.
+- Manter rotas frontend/backend na mesma origem. Testar TLS externo para s3.unifique.cloud e comportamento da API quando o endpoint está inacessível.
 
 ## Critério de produção
 
@@ -57,7 +57,7 @@ Não liberar o backend para clientes até a validação real do Dell ECS atravé
 
 ## Endpoint do gateway e capacidades S3
 
-O endpoint informado pela equipe é exclusivamente HTTPS em https://api-ecs-s3.unifique.cloud. Ele funciona como API Gateway e load balancer para o Dell ECS. O console administrativo https://ecs-mgm.redeunifique.com.br:8443 permanece fora do fluxo de cliente e inacessível sem VPN. As credenciais recebidas são Access Key e Secret Key do usuário S3. O SDK assina as chamadas contra o endpoint de dados.
+O endpoint informado pela equipe é exclusivamente HTTPS em https://s3.unifique.cloud. O host é o endpoint S3 nativo exposto pelo API Gateway/load balancer que direciona chamadas ao Dell ECS. O console administrativo https://ecs-mgm.redeunifique.com.br:8443 permanece fora do fluxo de cliente e inacessível sem VPN. As credenciais recebidas são Access Key e Secret Key do usuário S3. O SDK assina as chamadas contra o endpoint de dados usando `us-east-1`, a região configurada no S3 Browser de produção.
 
 A interface obtém GET /api/s3/capabilities após conectar. A resposta enumera operações confirmadas pelo operador para este gateway, por exemplo createBucket, deleteBucket, versioning, objectVersions, lifecycle, cors, policy, objectLock, objectTags, deleteObjects, metadata e preview. Ausência de uma operação significa desativada. Não deduzir capacidades somente pela versão do SDK.
 

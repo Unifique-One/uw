@@ -21,7 +21,7 @@ Confirmado:
 - Produto: UW S3, com ícone exclusivo `uw-s3.svg` no padrão visual dos demais apps.
 - Plataforma: Unifique Workspace.
 - Rota proposta para o novo app: `/s3`.
-- Endpoint padrão do serviço contratado: `https://api-ecs-s3.unifique.cloud`.
+- Endpoint S3 nativo de produção: `https://s3.unifique.cloud`.
 - Storage subjacente: Dell ECS.
 - O acesso atual do cliente ocorre com Access Key e Secret Key, via CLI ou `s3-browser.unifique.cloud`.
 - A integração deve utilizar o SDK compatível com o Dell ECS e suas capacidades de S3.
@@ -99,7 +99,7 @@ Browser / UW S3
     -> API/BFF autenticada do Workspace
        -> Serviço de autorização e gerenciamento de sessão S3
           -> Adaptador ECS / SDK S3
-             -> https://api-ecs-s3.unifique.cloud (Dell ECS)
+             -> https://s3.unifique.cloud (API Gateway direto para Dell ECS)
 ```
 
 A UI gerencia estados e renderização; o backend gerencia sessão, autenticação, autorização, assinatura S3, tradução de erros e streaming. Separe o adaptador ECS da lógica de aplicação, por interfaces testáveis. Use o SDK, não implemente assinatura criptográfica manual.

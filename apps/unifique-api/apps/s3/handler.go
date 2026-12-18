@@ -99,7 +99,7 @@ func connect(w http.ResponseWriter, r *http.Request, id string) {
 		web.Err(w, 503, "Endpoint S3 não configurado.")
 		return
 	}
-	c, err := minio.New(host, &minio.Options{Creds: credentials.NewStaticV4(q.AccessKey, q.SecretKey, ""), Secure: true, Region: ""})
+	c, err := minio.New(host, &minio.Options{Creds: credentials.NewStaticV4(q.AccessKey, q.SecretKey, ""), Secure: true, Region: "us-east-1"})
 	q.SecretKey = ""
 	if err != nil {
 		web.Err(w, 400, "Não foi possível validar as credenciais S3.")
