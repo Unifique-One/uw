@@ -21,7 +21,7 @@ func TestValidBucket(t *testing.T) {
 func TestEndpointIsFixedHTTPS(t *testing.T) {
 	t.Setenv("UW_S3_ENDPOINT", "http://attacker.example")
 	got, err := endpoint()
-	if err != nil || got != "s3.unifique.cloud" {
+	if err != nil || got != "api-ecs-s3.unifique.cloud" {
 		t.Fatalf("endpoint() = %q, %v", got, err)
 	}
 }
