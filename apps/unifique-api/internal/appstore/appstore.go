@@ -94,9 +94,37 @@ func Init(url string) {
 		id          TEXT PRIMARY KEY,
 		owner_email TEXT NOT NULL,
 		invited     TEXT[] NOT NULL DEFAULT '{}',
+		room_name   TEXT NOT NULL DEFAULT '',
+		permanent   BOOLEAN NOT NULL DEFAULT false,
+		access_domain TEXT NOT NULL DEFAULT '',
 		created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 	);
 	CREATE INDEX IF NOT EXISTS meet_rooms_owner_idx ON meet_rooms (owner_email, created_at DESC);
+	ALTER TABLE meet_rooms ADD COLUMN IF NOT EXISTS room_name TEXT NOT NULL DEFAULT '';
+	ALTER TABLE meet_rooms ADD COLUMN IF NOT EXISTS permanent BOOLEAN NOT NULL DEFAULT false;
+	ALTER TABLE meet_rooms ADD COLUMN IF NOT EXISTS access_domain TEXT NOT NULL DEFAULT '';
+	CREATE TABLE IF NOT EXISTS meet_room_messages (
+		id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+		room_id TEXT NOT NULL REFERENCES meet_rooms(id) ON DELETE CASCADE,
+		sender_email TEXT NOT NULL,
+		sender_name TEXT NOT NULL DEFAULT '',
+		body TEXT NOT NULL,
+		reply_to UUID,
+		created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+	);
+	CREATE INDEX IF NOT EXISTS meet_room_messages_room_idx ON meet_room_messages (room_id, created_at DESC);
+	CREATE TABLE IF NOT EXISTS uw_contacts (
+		id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+		owner_email TEXT NOT NULL,
+		name TEXT NOT NULL,
+		email TEXT NOT NULL DEFAULT '',
+		phone TEXT NOT NULL DEFAULT '',
+		company TEXT NOT NULL DEFAULT '',
+		notes TEXT NOT NULL DEFAULT '',
+		created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+		updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+	);
+	CREATE INDEX IF NOT EXISTS uw_contacts_owner_idx ON uw_contacts (owner_email, name);
 
 	CREATE TABLE IF NOT EXISTS chat_messages (
 		id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -114,6 +142,9 @@ func Init(url string) {
 		return
 	}
 	pool = p
+	if err := SeedPermanentMeetRooms(); err != nil {
+		log.Printf("appstore: falha ao preparar salas permanentes do Meet: %v", err)
+	}
 	log.Printf("appstore: pronto (postgres) - notes, calendar, docs")
 }
 

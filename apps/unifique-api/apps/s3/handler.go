@@ -35,7 +35,7 @@ var sessions = struct {
 }{m: map[string]session{}}
 
 func endpoint() (string, error) {
-	raw := "https://api-ecs-s3.unifique.cloud"
+	raw := "https://s3.unifique.cloud"
 	u, err := url.Parse(raw)
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || u.Path != "" {
 		return "", errors.New("endpoint S3 inválido")
