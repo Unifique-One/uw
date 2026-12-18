@@ -2,6 +2,12 @@
 .env
 .env.*
 !.env.example
+*.key
+*.pem
+kubeconfig*
+*.kubeconfig
+# Backups (nao versionar)
+backups/
 # Dependências e builds
 node_modules/
 .output/

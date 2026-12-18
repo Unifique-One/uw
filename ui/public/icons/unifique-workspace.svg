@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 1248" role="img" aria-labelledby="title desc">
+  <title id="title">Unifique Workspace</title>
+  <desc id="desc">Ícone conceitual com quatro formas azuis e uma estrela amarela sobre fundo índigo.</desc>
+  <rect x="52" y="68" width="1136" height="1122" rx="310" fill="#1C1085"/>
+  <g id="workspace-symbol" fill="#08CFE8">
+    <path id="upper-left" d="M262 390 C262 354 291 325 327 325 H455 C513 325 560 372 560 430 V550 C560 601 531 627 495 650 C475 663 476 680 482 700 L262 712 Z"/>
+    <path id="upper-right" d="M650 430 C650 354 708 293 783 293 H901 C943 293 977 327 977 369 V510 C977 568 930 614 872 614 H722 C682 614 650 582 650 542 Z"/>
+    <path id="lower-left" d="M262 783 C262 758 287 741 325 740 L500 732 C548 730 585 768 585 819 V982 Q585 1007 560 1007 H526 C389 1007 262 907 262 783 Z"/>
+    <path id="lower-right" fill="#06A9EC" d="M615 879 C615 754 711 652 833 652 H961 Q982 652 982 674 V763 C982 900 875 1010 739 1010 H637 Q615 1010 615 988 Z"/>
+  </g>
+  <path id="connection-star" fill="#FFDB00" d="M595 555 C598 541 616 540 619 555 C630 601 654 632 700 650 C712 655 712 669 700 674 C655 693 632 721 618 764 C614 777 601 778 596 765 C581 724 555 698 517 680 C505 674 506 662 518 656 C562 635 583 604 595 555 Z"/>
+</svg>

@@ -1,0 +1,39 @@
+.uwm{font-size:14px;color:var(--uw-text);--line:1px solid var(--uw-border)}
+.uwm header,.uwm-tools,.uwm-row{display:flex;align-items:center;gap:10px}
+.uwm header,.uwm-tools{justify-content:space-between;flex-wrap:wrap;margin-bottom:18px;overflow-wrap:anywhere}
+.uwm header strong,.uwm [aria-current]{background:var(--uw-brand-soft);color:var(--uw-brand-text);border-radius:14px}
+.uwm header strong{padding:7px 13px;font-size:12px}
+.uwm h1{font-size:26px;font-weight:750;letter-spacing:-1px}
+.uwm h2{font-size:19px;font-weight:650}
+.uwm-shell{display:grid;grid-template-columns:205px minmax(0,1fr);background:var(--uw-surface);border:var(--line);border-radius:22px;overflow:hidden;min-height:580px}
+.uwm nav{display:flex;flex-direction:column;background:var(--uw-surface-2);padding:16px;gap:5px}
+.uwm button{cursor:pointer;text-align:left;padding:10px 12px;font-weight:550;border-radius:12px}
+.uwm button:hover,.uwm-row:hover,.uwm-tools button{background:var(--uw-surface-3)}
+.uwm button:disabled{opacity:.55;cursor:default}
+.uwm .uwm-main,.uwm .uwm-main:hover{background:var(--uw-indigo);color:white;text-align:center;padding:13px 20px}
+.uwm nav b{float:right}
+.uwm section{padding:24px;min-width:0;overflow-wrap:anywhere}
+.uwm :is(input,textarea){width:100%;padding:12px;border:var(--line);background:var(--uw-surface-2);border-radius:12px;margin:5px 0 14px}
+.uwm :is(input,textarea,button):focus-visible{outline:2px solid var(--uw-blue)}
+.uwm p,.uwm small,.uwm time{color:var(--uw-muted);font-size:13px;margin:8px 0}
+.uwm [role=alert]{background:#ffeef0;color:#96203b;padding:12px;border-radius:10px}
+.uwm-row{border-bottom:var(--line);gap:0}
+.uwm-row[data-unread=true]{background:var(--uw-brand-soft);border-left:3px solid var(--uw-blue)}
+.uwm-row>button:first-child{font-size:21px}
+.uwm-row [aria-pressed=true]{color:#a07905}
+.uwm-row button+button{display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0;flex:1;font-weight:400}
+.uwm-row :is(span,strong,small){white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.uwm-row :is(strong,small){grid-column:1/-1}
+.uwm-row time,.uwm-row small{margin:0;font-size:12px}
+.uwm-row[data-unread=true] span{font-weight:700}
+.uwm-body{white-space:pre-wrap;padding:22px 0;font-size:16px;border-top:var(--line)}
+.uwm-empty{text-align:center;padding:75px 0}
+.uwm-empty span{font-size:64px;color:var(--uw-blue)}
+@media(max-width:850px){
+.uwm-shell{display:block}
+.uwm nav{flex-direction:row;overflow:auto;white-space:nowrap;padding:8px}
+.uwm nav button{flex:none}
+.uwm section{padding:14px}
+.uwm-row button+button{padding:8px 4px}
+.uwm-row time{font-size:10px}
+}

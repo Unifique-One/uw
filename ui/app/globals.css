@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Unifique Workspace - Design Tokens & Themes
+   Troca de tema via atributo data-theme no <html> (light | dark | ocean)
+   ========================================================================== */
+
+:root {
+  --uw-indigo: #1C1085;
+  --uw-blue: #06A9EC;
+  --uw-cyan: #08CFE8;
+  --uw-yellow: #FFDB00;
+}
+
+:root,
+[data-theme="light"] {
+  --uw-bg: #F7F9FC;
+  --uw-surface: #ffffff;
+  --uw-surface-2: #f8fafc;
+  --uw-surface-3: #f1f5f9;
+  --uw-text: #0f172a;
+  --uw-text-2: #334155;
+  --uw-muted: #64748b;
+  --uw-muted-2: #94a3b8;
+  --uw-border: #e2e8f0;
+  --uw-border-soft: rgba(226, 232, 240, 0.8);
+  --uw-brand: var(--uw-indigo);
+  --uw-brand-text: var(--uw-indigo);
+  --uw-brand-soft: #e8eaf6;
+  --uw-accent: var(--uw-blue);
+  --uw-accent-2: var(--uw-cyan);
+  --uw-highlight: var(--uw-yellow);
+  --uw-header: var(--uw-indigo);
+  --uw-header-text: #ffffff;
+  --uw-shadow: rgba(28, 16, 133, 0.06);
+  --uw-shadow-soft: rgba(28, 16, 133, 0.04);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --uw-bg: #0B0F1A;
+  --uw-surface: #121a2b;
+  --uw-surface-2: #0f172a;
+  --uw-surface-3: #1e293b;
+  --uw-text: #f1f5f9;
+  --uw-text-2: #e2e8f0;
+  --uw-muted: #94a3b8;
+  --uw-muted-2: #64748b;
+  --uw-border: #1e293b;
+  --uw-border-soft: rgba(30, 41, 59, 0.8);
+  --uw-brand: var(--uw-indigo);
+  --uw-brand-text: #a5b4fc;
+  --uw-brand-soft: rgba(99, 102, 241, 0.15);
+  --uw-accent: #38bdf8;
+  --uw-accent-2: var(--uw-cyan);
+  --uw-highlight: var(--uw-yellow);
+  --uw-header: #0e1424;
+  --uw-header-text: #f1f5f9;
+  --uw-shadow: rgba(0, 0, 0, 0.4);
+  --uw-shadow-soft: rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}
+
+[data-theme="ocean"] {
+  --uw-bg: #04121f;
+  --uw-surface: #0a2236;
+  --uw-surface-2: #082032;
+  --uw-surface-3: #0e2c44;
+  --uw-text: #e0f2fe;
+  --uw-text-2: #bae6fd;
+  --uw-muted: #7dd3fc;
+  --uw-muted-2: #38bdf8;
+  --uw-border: #0e3a56;
+  --uw-border-soft: rgba(14, 58, 86, 0.8);
+  --uw-brand: #062a46;
+  --uw-brand-text: #67e8f9;
+  --uw-brand-soft: rgba(45, 212, 219, 0.12);
+  --uw-accent: var(--uw-cyan);
+  --uw-accent-2: #22d3ee;
+  --uw-highlight: var(--uw-yellow);
+  --uw-header: #062a46;
+  --uw-header-text: #e0f2fe;
+  --uw-shadow: rgba(0, 0, 0, 0.45);
+  --uw-shadow-soft: rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background: var(--uw-bg);
+  color: var(--uw-text);
+  margin: 0;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+
+.fade-in { animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.app-tile { transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, border-color 0.18s ease; }
+.app-tile:hover { transform: translateY(-2px); }
+
+/* Utilitários de tema */
+.uw-card {
+  background: var(--uw-surface);
+  border: 1px solid var(--uw-border-soft);
+  box-shadow: 0 2px 10px var(--uw-shadow-soft);
+}
+.uw-card-elevated { box-shadow: 0 4px 20px var(--uw-shadow); }
+
+/* ==========================================================================
+   UW Notes / Docs - Editor de texto rico (Tiptap)
+   O reset do Tailwind remove estilos de lista/título; reestabelecidos aqui.
+   ========================================================================== */
+.tiptap-editor { caret-color: var(--uw-text); }
+.tiptap-editor:focus { outline: none; }
+.tiptap-editor p { margin: 0.4rem 0; }
+.tiptap-editor h1 { font-size: 1.5rem; font-weight: 700; margin: 0.7rem 0; line-height: 1.25; }
+.tiptap-editor h2 { font-size: 1.25rem; font-weight: 700; margin: 0.6rem 0; line-height: 1.3; }
+.tiptap-editor h3 { font-size: 1.1rem; font-weight: 600; margin: 0.5rem 0; }
+.tiptap-editor ul { list-style: disc; padding-left: 1.5rem; margin: 0.5rem 0; }
+.tiptap-editor ol { list-style: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
+.tiptap-editor li { margin: 0.2rem 0; }
+.tiptap-editor li p { margin: 0.15rem 0; }
+.tiptap-editor blockquote { border-left: 3px solid var(--uw-accent); padding-left: 0.9rem; margin: 0.6rem 0; color: var(--uw-muted); font-style: italic; }
+.tiptap-editor code { background: var(--uw-surface-3); padding: 0.1rem 0.35rem; border-radius: 5px; font-size: 0.85em; font-family: ui-monospace, SFMono-Regular, monospace; }
+.tiptap-editor pre { background: var(--uw-surface-3); padding: 0.75rem 1rem; border-radius: 10px; overflow-x: auto; margin: 0.6rem 0; }
+.tiptap-editor pre code { background: none; padding: 0; }
+.tiptap-editor a { color: var(--uw-accent); text-decoration: underline; }
+.tiptap-editor hr { border: none; border-top: 1px solid var(--uw-border); margin: 1rem 0; }
+.tiptap-editor strong { font-weight: 700; }
+.tiptap-editor em { font-style: italic; }
+.tiptap-editor s { text-decoration: line-through; }
+.tiptap-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--uw-muted-2);
+}
+/* UW Docs: imagens, tabelas, task-list e realce */
+.tiptap-editor img { max-width: 100%; border-radius: 10px; margin: 0.5rem 0; display: block; }
+.tiptap-editor table { border-collapse: collapse; table-layout: fixed; width: 100%; margin: 0.6rem 0; }
+.tiptap-editor table td, .tiptap-editor table th { border: 1px solid var(--uw-border); padding: 0.4rem 0.6rem; vertical-align: top; min-width: 1.5em; position: relative; }
+.tiptap-editor table th { background: var(--uw-surface-3); font-weight: 600; text-align: left; }
+.tiptap-editor .selectedCell::after { background: rgba(7, 156, 232, 0.15); content: ""; position: absolute; inset: 0; pointer-events: none; }
+.tiptap-editor ul[data-type="taskList"] { list-style: none; padding-left: 0.25rem; }
+.tiptap-editor ul[data-type="taskList"] li { display: flex; align-items: flex-start; gap: 0.5rem; }
+.tiptap-editor ul[data-type="taskList"] li label { display: flex; align-items: center; gap: 0.5rem; flex: 1; }
+.tiptap-editor ul[data-type="taskList"] li label input[type="checkbox"] { margin-top: 0.25rem; cursor: pointer; }
+.tiptap-editor ul[data-type="taskList"] li > div { flex: 1; }
+.tiptap-editor ul[data-type="taskList"] li[data-checked="true"] > div { color: var(--uw-muted); text-decoration: line-through; }
+.tiptap-editor mark { border-radius: 3px; padding: 0 0.1rem; }
+
+.uw-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--uw-indigo);
+  color: white;
+  border: 1px solid var(--uw-blue);
+  border-radius: 0.8rem;
+  padding: 0.65rem 1.1rem;
+  font-weight: 600;
+  font-size: .875rem;
+  min-height: 44px;
+}
+.uw-action:hover:not(:disabled) { background: var(--uw-cyan); color: var(--uw-indigo); }
+.uw-action:focus-visible { outline: 3px solid var(--uw-blue); outline-offset: 3px; }
+.uw-action:disabled { opacity: .6; cursor: not-allowed; }
