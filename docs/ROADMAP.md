@@ -190,6 +190,38 @@ A rota `/whiteboard` usará exclusivamente o Excalidraw como editor, com identid
 | 10 a 11 | Usar exclusivamente Logz.io para observabilidade, sem conteúdo dos quadros ou credenciais. Validar LGPD, limites de carga e isolamento entre clientes na API, salas, histórico e S3 com duas contas de QA. |
 | 12 | Testar restauração consistente do banco e dos objetos, CI/CD, reversão e alertas. Publicar somente após homologação e autorização. |
 
+### 3.9 UW S3
+
+[Especificação funcional, arquitetura e critérios de homologação](uws3.md) · [Observabilidade](observabilidade.md)
+
+O UW S3 será um aplicativo integrado em `/s3` para clientes que já contrataram armazenamento de objetos S3 da Unifique. O Dell ECS permanece como fonte de verdade. O Workspace oferece uma interface autenticada para buckets e objetos usando as credenciais próprias do cliente. O produto será independente do UW Drive e não administrará contas, namespaces ou quotas do ECS.
+
+| Fase | Entrega e critério de aceite |
+|---|---|
+| 01 Descoberta | Conferir estrutura, autenticação, autorização e tenants do Workspace. Validar versão e capacidades do ECS em produção, endpoint, endereçamento, região, namespace e operações suportadas. Selecionar SDK compatível mantido e documentar a matriz de suporte. |
+| 02 Interface | Integrar a rota `/s3`, launcher e SVG próprio ao shell, navegação, tema e acessibilidade existentes. Validar uso desktop e mobile. |
+| 03 Sessão protegida | Conectar com Access Key e Secret Key fornecidas pelo cliente. Fixar endpoint no servidor, verificar TLS, validar com leitura permitida, associar a sessão ao usuário e tenant, impor TTL e desconectar com revogação. Não persistir chaves no navegador, banco, logs ou telemetria. |
+| 04 Buckets e objetos | Implementar listagem autorizada, navegação por prefixos e paginação. Mostrar apenas metadados realmente retornados. Diferenciar erros de autenticação, permissão, indisponibilidade e configuração. |
+| 05 Transferências | Implementar upload e download por streaming no backend, com limites, progresso, cancelamento, timeout e controle de concorrência. Homologar operações multipart no ECS antes de habilitá-las. Usar pré-visualização segura e evitar emissão pública de links assinados. |
+| 06 Operações opcionais | Habilitar criação ou exclusão somente quando autorizada e validada no produto contratado. Tratar exclusões múltiplas com confirmação e resultados por objeto. Implementar cópia, movimentação e renomeação apenas se a compatibilidade ECS for comprovada. |
+| 07 Isolamento e segurança | Testar pelo menos dois tenants de laboratório, credenciais com permissões diferentes, sessão expirada, abuso, CSRF, Unicode e falhas TLS. Confirmar que um usuário não consegue reusar a sessão, acessar buckets ou objetos de outra conta. Não usar credenciais reais de clientes nos testes. |
+| 08 CI/CD e operação | Reaproveitar GitHub Actions e releases do RDK-Kube. Executar lint, typecheck, testes, build e análise de dependências. Manter o deployment atual se o módulo permanecer no frontend e backend existentes. Usar Logz.io sem registrar segredos, conteúdo, URLs assinadas ou identificadores de alta cardinalidade. |
+| 09 Liberação | Documentar configurações, compatibilidade validada e limitações reais. Revisar restauração, auditoria e reversão. Publicar e implantar somente após homologação ECS, aprovação de segurança e autorização de produção. |
+
+**Critérios obrigatórios para ativar o UW S3**
+
+- [ ] Login válido do Workspace e autorização explícita de cliente contratado, com escopo isolado por usuário e tenant.
+- [ ] Chaves aceitas somente na sessão protegida do servidor, com endpoint controlado pela infraestrutura e validação TLS habilitada.
+- [ ] Conexão, buckets, paginação e operações comprovados em Dell ECS de homologação. MinIO sozinho não comprova compatibilidade ECS.
+- [ ] A listagem respeita permissões parciais de bucket e não apresenta números, quotas, regiões ou capacidades presumidos.
+- [ ] Arquivos grandes são transmitidos sem carregamento integral em memória. Transferências interrompidas e multipart incompleto recebem tratamento definido.
+- [ ] Dois tenants de QA não acessam sessões, buckets, objetos, metadados, links ou APIs entre si.
+- [ ] Segredos não aparecem em respostas, armazenamento persistente do navegador, logs, métricas, traces, imagens, manifests ou testes.
+- [ ] Nenhum teste destrutivo executado em buckets reais de clientes. Operações opcionais só aparecem se suportadas e autorizadas.
+- [ ] Layout, teclado, leitor de tela, temas e recarga direta da rota verificados.
+- [ ] Runbook, backup, observabilidade Logz.io, limites operacionais e reversão revisados antes da produção.
+
+
 ## Phase 4: Integração & Experiência do Usuário
 | ID | Entregável | Status |
 |----|------------|--------|
