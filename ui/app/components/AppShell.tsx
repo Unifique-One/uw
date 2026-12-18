@@ -11,20 +11,13 @@ import { FloatingRoomPlayer } from "./FloatingRoomPlayer";
 import { FreeSessionLimit } from "./FreeSessionLimit";
 import { LoginGate } from "./LoginGate";
 
-const NAV = [
+type SidebarItem = { label: string; href: string; icon?: string; image?: string };
+
+const NAV: SidebarItem[] = [
   { label: "Início", href: "/", icon: "home" },
   { label: "Aplicativos", href: "/apps", icon: "grid" },
   { label: "Planos", href: "/planos", icon: "plan" },
-  { label: "UW Mail", href: "/mail", icon: "mail" },
-  { label: "UW Calendar", href: "/calendar", icon: "calendar" },
-  { label: "UW Chat", href: "/chat", icon: "chat" },
-  { label: "UW Meet", href: "/meet", icon: "meet" },
-  { label: "UW Drive", href: "/drive", icon: "drive" },
-  { label: "UW S3", href: "/s3", icon: "s3" },
-  { label: "UW Docs", href: "/docs", icon: "docs" },
-  { label: "UW Tasks", href: "/tasks", icon: "tasks" },
-  { label: "UW AI", href: "/ai", icon: "ai" },
-  { label: "UW Console", href: "/admin", icon: "admin" },
+  ...APPS.map((app) => ({ label: app.fullName, href: app.route, image: app.icon })),
 ];
 
 function Icon({ name, className = "w-5 h-5" }: { name: string; className?: string }) {
@@ -188,14 +181,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`w-full flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+                  title={item.label}
+                  aria-current={active ? "page" : undefined}
+                  className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
                     active
                       ? "bg-[var(--uw-brand-soft)] text-[var(--uw-brand-text)] font-semibold"
                       : "text-[var(--uw-text-2)] hover:bg-[var(--uw-surface-3)] hover:text-[var(--uw-text)]"
                   }`}
                 >
-                  <span className={`shrink-0 ${active ? "text-[var(--uw-brand-text)]" : "text-[var(--uw-muted)]"}`}>
-                    <Icon name={item.icon} />
+                  <span className={`shrink-0 flex h-6 w-6 items-center justify-center ${item.image ? "" : active ? "text-[var(--uw-brand-text)]" : "text-[var(--uw-muted)]"}`}>
+                    {item.image ? <img src={item.image} alt="" width={24} height={24} loading="lazy" className="h-6 w-6 rounded-md object-contain" /> : <Icon name={item.icon ?? "grid"} />}
                   </span>
                   <span className="whitespace-nowrap lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-150">{item.label}</span>
                 </Link>
