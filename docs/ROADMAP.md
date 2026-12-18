@@ -192,7 +192,7 @@ A rota `/whiteboard` usará exclusivamente o Excalidraw como editor, com identid
 
 ### 3.9 UW S3
 
-[Especificação funcional, arquitetura e critérios de homologação](uws3.md) · [Observabilidade](observabilidade.md)
+[Especificação funcional, arquitetura e critérios de homologação](uws3.md) · [Escopo do backend](uws3-backend.md) · [Observabilidade](observabilidade.md)
 
 O UW S3 será um aplicativo integrado em `/s3` para clientes que já contrataram armazenamento de objetos S3 da Unifique. O Dell ECS permanece como fonte de verdade. O Workspace oferece uma interface autenticada para buckets e objetos usando as credenciais próprias do cliente. O produto será independente do UW Drive e não administrará contas, namespaces ou quotas do ECS.
 
