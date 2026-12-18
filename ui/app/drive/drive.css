@@ -39,6 +39,7 @@
 .dv-file span:last-child{min-width:0}
 .dv small,.dv-note,.dv-size,.dv-empty p{display:block;color:var(--uw-muted);font-size:12px;font-weight:400}
 .dv .drive-icon{padding:10px;border-radius:12px;background:var(--uw-brand-soft);color:var(--uw-brand-text);flex:none}
+.dv-head h1 .dv-brand-icon{display:block;width:28px;height:28px;object-fit:contain;border-radius:7px}
 .dv .k-folder{color:var(--uw-blue)}
 .dv .k-image{color:#128971;background:#dffaf4}
 .dv .k-pdf{color:#b83047;background:#ffebed}

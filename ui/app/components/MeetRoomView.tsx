@@ -30,7 +30,7 @@ const IconCopy = () => <svg {...ic}><rect x="9" y="9" width="12" height="12" rx=
 const IconCheck = () => <svg {...ic}><path d="m5 13 4 4L19 7" /></svg>;
 const IconClose = () => <svg {...ic}><path d="M18 6 6 18M6 6l12 12" /></svg>;
 const IconChat = () => <svg {...ic}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>;
-type RoomInfo = { id: string; ownerEmail: string; isOwner: boolean; canAccess: boolean; invited: string[] };
+type RoomInfo = { id: string; name?: string; permanent?: boolean; ownerEmail: string; isOwner: boolean; canAccess: boolean; invited: string[] };
 
 export function MeetRoomView() {
   const {
@@ -40,7 +40,7 @@ export function MeetRoomView() {
     toggleMic, toggleCam, toggleScreen, leave,
   } = useMeetRoom();
   const [showPanel, setShowPanel] = useState(false);
-  const [showChat, setShowChat] = useState(false);
+  const [showChat, setShowChat] = useState(true);
   const [showInvite, setShowInvite] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -126,7 +126,7 @@ export function MeetRoomView() {
     }
   }, [inviteEmails, roomName]);
 
-  const isOwner = roomInfo?.isOwner ?? isHost;
+  const isOwner = roomInfo ? roomInfo.isOwner && !roomInfo.permanent : isHost;
 
   return (
     <dialog ref={dialogRef} className="meet-dialog" aria-label="UW Meet" onCancel={e => {
@@ -140,7 +140,7 @@ export function MeetRoomView() {
         <header className="meet-top">
           <span className="meet-wordmark"><IconCam /> UW Meet</span>
           <button className="meet-code" onClick={copyCode} title="Copiar código da sala">
-            <span className="truncate">{copiedCode ? "Copiado" : roomName}</span>
+            <span className="truncate">{copiedCode ? "Copiado" : roomInfo?.name || roomName}</span>
             {copiedCode ? <IconCheck/> : <IconCopy/>}
           </button>
           {isFree && !limitReached && <time title="Tempo restante" className="text-[var(--uw-yellow)] tabular-nums">{formatClock(secondsLeft)}</time>}
@@ -274,7 +274,7 @@ export function MeetRoomView() {
 
             <p className="text-[11px] text-[var(--uw-muted-2)] flex items-start gap-1.5">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-              Sala privada: só o dono e os e-mails convidados entram. Quem entrar participa totalmente (câmera, tela e áudio).
+              {roomInfo?.permanent ? "Sala permanente: acesso restrito a contas @redeunique.com.br." : "Sala privada: só o dono e os e-mails convidados entram."} Quem entrar participa totalmente (câmera, tela e áudio).
             </p>
           </div>
         </div>

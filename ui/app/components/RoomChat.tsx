@@ -95,7 +95,7 @@ export function RoomChat({ open, close, messages, send }: Props) {
           <span className="text-xs text-[var(--uw-text-2)]">{draft.length}/{maxLength}<br/>Shift + Enter para pular linha</span>
           <button className="uw-action" disabled={busy || !draft.trim()}>{busy ? "Enviando…" : failed ? "Tentar novamente" : "Enviar"}</button>
         </div>
-        <p className="text-xs text-[var(--uw-text-2)]">Ao sair da sala, seu histórico será apagado.</p>
+        <p className="text-xs text-[var(--uw-text-2)]">O histórico fica salvo nesta sala para os participantes autorizados.</p>
       </form>
     </aside>
   );

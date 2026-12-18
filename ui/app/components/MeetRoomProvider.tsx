@@ -93,6 +93,24 @@ export function MeetRoomProvider({ children, isFree }: { children: React.ReactNo
   const [hostIdentity, setHostIdentity] = useState<string | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
 
+  // O histórico persiste no UW e é sincronizado para novos participantes.
+  useEffect(() => {
+    if (phase !== "in-room" || !roomName) return;
+    let live = true;
+    const load = async () => {
+      try {
+        const r = await fetch(`/api/meet/rooms/${encodeURIComponent(roomName)}/messages`, { credentials: "same-origin", cache: "no-store" });
+        if (!r.ok) return;
+        const d = await r.json();
+        if (!live || !Array.isArray(d.messages)) return;
+        setChatMessages(prev => d.messages.reduce((list: ChatMessage[], m: ChatMessage) => appendChat(list, m), prev));
+      } catch { /* mantém as mensagens já disponíveis e tenta novamente */ }
+    };
+    void load();
+    const timer = window.setInterval(() => void load(), 3000);
+    return () => { live = false; window.clearInterval(timer); };
+  }, [phase, roomName]);
+
   const refreshSelfTrack = useCallback(() => {
     const t = extractLocalVideoTrack(roomRef.current);
     setSelfVideoTrack(t);
@@ -308,6 +326,11 @@ export function MeetRoomProvider({ children, isFree }: { children: React.ReactNo
     if (!t || t.length > maxLength || room?.state !== "connected") return false;
     try {
       const id = crypto.randomUUID();
+      const response = await fetch(`/api/meet/rooms/${encodeURIComponent(roomName)}/messages`, {
+        method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, text: t, reply, name: displayName || "" }),
+      });
+      if (!response.ok) return false;
       const data = new TextEncoder().encode(JSON.stringify({ id, t, reply }));
       await room.localParticipant.publishData(data, { topic: "uw-chat", reliable: true });
       if (roomRef.current !== room || room.state !== "connected") return false;
@@ -315,7 +338,7 @@ export function MeetRoomProvider({ children, isFree }: { children: React.ReactNo
       setChatMessages(prev => appendChat(prev, message));
       return true;
     } catch { return false; }
-  }, [displayName]);
+  }, [displayName, roomName]);
 
   // Limite free (10 min): contagem regressiva enquanto estiver na sala.
   useEffect(() => {

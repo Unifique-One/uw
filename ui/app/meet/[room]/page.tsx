@@ -10,7 +10,7 @@ import { useAuth } from "../../lib/auth";
 // convidado por e-mail), mostra o formulário de entrada (com preview de
 // câmera) e, ao entrar, a view completa da sala.
 
-type RoomInfo = { id: string; ownerEmail: string; isOwner: boolean; canAccess: boolean; invited: string[] };
+type RoomInfo = { id: string; name?: string; permanent?: boolean; ownerEmail: string; isOwner: boolean; canAccess: boolean; invited: string[] };
 
 const ic = { className: "w-5 h-5", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 const IconCam = () => <svg {...ic}><rect x="2" y="6" width="14" height="12" rx="2" /><path d="m16 10 6-3v10l-6-3z" /></svg>;
@@ -58,6 +58,7 @@ export default function MeetRoomPage() {
         if (cancelled) return;
         if (r.status === 404) { setInfoErr("Sala não encontrada. Confira o link."); setChecking(false); return; }
         if (r.status === 401) { setInfoErr("Faça login para entrar nesta sala."); setChecking(false); return; }
+        if (r.status === 403) { setInfoErr("Você não tem acesso a esta sala. As salas permanentes exigem uma conta @redeunique.com.br."); setChecking(false); return; }
         if (!r.ok) { setInfoErr("Não foi possível carregar a sala."); setChecking(false); return; }
         const d = await r.json();
         if (cancelled) return;

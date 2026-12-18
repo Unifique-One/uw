@@ -173,7 +173,7 @@ export default function DrivePage(){
   <input type="file" multiple hidden ref={picker} onChange={e=>void upload(e.target.files)}/>
   <input type="file" hidden ref={versionPicker} onChange={e=>void upload(e.target.files,current?.key)}/>
   <header className="dv-head">
-   <h1><span><Icon name="storage"/></span>UW Drive</h1>
+   <h1><span><img className="dv-brand-icon" src="/icons/uw-drive.png" alt=""/></span>UW Drive</h1>
    <label className="dv-search"><Icon name="search"/><input ref={search} aria-label="Pesquisar no Drive" type="search" placeholder="Pesquisar arquivos e pastas" value={query} onChange={e=>{setQuery(e.target.value);setSelection([])}}/><kbd>/</kbd></label>
    <button className="dv-btn" disabled={busy||readonly||place==="trash"} onClick={()=>show("folder",[])}><Icon name="plus"/>Nova pasta</button>
    <button className="dv-primary" disabled={busy||readonly||place==="trash"} onClick={()=>picker.current?.click()}><Icon name="upload"/>Enviar</button>
