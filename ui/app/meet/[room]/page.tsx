@@ -58,7 +58,7 @@ export default function MeetRoomPage() {
         if (cancelled) return;
         if (r.status === 404) { setInfoErr("Sala não encontrada. Confira o link."); setChecking(false); return; }
         if (r.status === 401) { setInfoErr("Faça login para entrar nesta sala."); setChecking(false); return; }
-        if (r.status === 403) { setInfoErr("Você não tem acesso a esta sala. As salas permanentes exigem uma conta @redeunique.com.br."); setChecking(false); return; }
+        if (r.status === 403) { setInfoErr("Você não tem acesso a esta sala. Salas permanentes são privadas da conta que as criou."); setChecking(false); return; }
         if (!r.ok) { setInfoErr("Não foi possível carregar a sala."); setChecking(false); return; }
         const d = await r.json();
         if (cancelled) return;

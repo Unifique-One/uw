@@ -62,6 +62,19 @@ func roomResponse(room appstore.Room, email string) map[string]any {
 	}
 }
 
+// requireRoomAccess conceals permanent rooms from accounts other than their owner.
+func requireRoomAccess(w http.ResponseWriter, room appstore.Room, email string) bool {
+	if room.CanAccess(email) {
+		return true
+	}
+	if room.Permanent {
+		web.Err(w, http.StatusNotFound, "sala não encontrada")
+	} else {
+		web.Err(w, http.StatusForbidden, "você não tem acesso a esta sala")
+	}
+	return false
+}
+
 // RoomsHandler roteia /api/meet/rooms e subcaminhos:
 //   - POST   /api/meet/rooms            -> cria sala (dono = sessão)
 //   - GET    /api/meet/rooms/{id}       -> info da sala + acesso?
@@ -108,10 +121,6 @@ func RoomsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func createPermanentRoom(w http.ResponseWriter, r *http.Request, email string) {
-	if !strings.HasSuffix(strings.ToLower(strings.TrimSpace(email)), "@redeunique.com.br") {
-		web.Err(w, http.StatusForbidden, "somente contas @redeunique.com.br podem criar salas permanentes")
-		return
-	}
 	var req struct {
 		Name string `json:"name"`
 	}
@@ -160,8 +169,7 @@ func roomInfo(w http.ResponseWriter, email, id string) {
 		web.Err(w, http.StatusNotFound, "sala não encontrada")
 		return
 	}
-	if !room.CanAccess(email) {
-		web.Err(w, http.StatusForbidden, "você não tem acesso a esta sala")
+	if !requireRoomAccess(w, room, email) {
 		return
 	}
 	web.JSON(w, http.StatusOK, map[string]any{"room": roomResponse(room, email)})
@@ -173,8 +181,7 @@ func roomMessages(w http.ResponseWriter, email, id string, r *http.Request) {
 		web.Err(w, http.StatusNotFound, "sala não encontrada")
 		return
 	}
-	if !room.CanAccess(email) {
-		web.Err(w, http.StatusForbidden, "você não tem acesso a esta sala")
+	if !requireRoomAccess(w, room, email) {
 		return
 	}
 	messages, err := appstore.ListRoomMessages(id, 300)
@@ -195,8 +202,7 @@ func createRoomMessage(w http.ResponseWriter, r *http.Request, email, id string)
 		web.Err(w, http.StatusNotFound, "sala não encontrada")
 		return
 	}
-	if !room.CanAccess(email) {
-		web.Err(w, http.StatusForbidden, "você não tem acesso a esta sala")
+	if !requireRoomAccess(w, room, email) {
 		return
 	}
 	var req struct {

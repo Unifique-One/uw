@@ -274,7 +274,7 @@ export function MeetRoomView() {
 
             <p className="text-[11px] text-[var(--uw-muted-2)] flex items-start gap-1.5">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-              {roomInfo?.permanent ? "Sala permanente: acesso restrito a contas @redeunique.com.br." : "Sala privada: só o dono e os e-mails convidados entram."} Quem entrar participa totalmente (câmera, tela e áudio).
+              {roomInfo?.permanent ? "Sala permanente: somente a conta que a criou pode visualizar e acessar." : "Sala privada: só o dono e os e-mails convidados entram."} Quem entrar participa totalmente (câmera, tela e áudio).
             </p>
           </div>
         </div>

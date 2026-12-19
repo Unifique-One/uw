@@ -88,8 +88,7 @@ func TokenHandler(w http.ResponseWriter, r *http.Request) {
 		web.Err(w, http.StatusInternalServerError, "falha ao validar o acesso")
 		return
 	}
-	if !roomRec.CanAccess(email) {
-		web.Err(w, http.StatusForbidden, "você não foi convidado para esta sala")
+	if !requireRoomAccess(w, roomRec, email) {
 		return
 	}
 

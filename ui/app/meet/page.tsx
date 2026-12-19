@@ -29,7 +29,7 @@ function MeetEntry() {
   const [roomsError, setRoomsError] = useState("");
   const [permanentName, setPermanentName] = useState("");
   const [creatingPermanent, setCreatingPermanent] = useState(false);
-  const canCreatePermanent = user?.email?.toLowerCase().endsWith("@redeunique.com.br") ?? false;
+  const canCreatePermanent = Boolean(user);
 
   // Link antigo ?room=<id> -> /meet/<id>.
   useEffect(() => {
@@ -158,25 +158,21 @@ function MeetEntry() {
 
         <section className="mt-8 border-t border-[var(--uw-border)] pt-6" aria-labelledby="meet-rooms-title">
           <div className="flex items-start justify-between gap-3 mb-4">
-            <div><h2 id="meet-rooms-title" className="text-base font-bold text-[var(--uw-brand-text)]">Salas permanentes</h2><p className="text-xs text-[var(--uw-muted)] mt-1">Espaços fixos para as equipes da Rede Unifique.</p></div>
-            <span className="shrink-0 px-2.5 py-1 rounded-full bg-[var(--uw-brand-soft)] text-[var(--uw-brand-text)] text-[10px] font-semibold">redeunique.com.br</span>
+            <div><h2 id="meet-rooms-title" className="text-base font-bold text-[var(--uw-brand-text)]">Minhas salas permanentes</h2><p className="text-xs text-[var(--uw-muted)] mt-1">Suas salas ficam visíveis e acessíveis somente pela sua conta.</p></div>
+            <span className="shrink-0 px-2.5 py-1 rounded-full bg-[var(--uw-brand-soft)] text-[var(--uw-brand-text)] text-[10px] font-semibold">Privadas desta conta</span>
           </div>
           {roomsError && <p className="text-xs text-rose-500 mb-3" role="status">{roomsError}</p>}
           <div className="grid sm:grid-cols-2 gap-3">
-            {["Datacenter", "Privado", "Especialista", "Sala de Guerra"].map(name => {
-              const room = rooms.find(r => r.permanent && r.name === name);
-              return <button key={name} disabled={!room} onClick={() => room && router.push(`/meet/${encodeURIComponent(room.id)}`)} className="group text-left rounded-2xl border border-[var(--uw-border)] bg-[var(--uw-surface-2)] p-4 transition hover:border-[var(--uw-blue)] hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
-                <span className="flex items-center justify-between gap-2"><strong className="text-sm text-[var(--uw-brand-text)]">{name}</strong><span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" /></span>
-                <span className="block text-xs text-[var(--uw-muted)] mt-1">Sala fixa · acesso corporativo</span>
-              </button>;
-            })}
-            {rooms.filter(r => r.permanent && !["Datacenter","Privado","Especialista","Sala de Guerra"].includes(r.name)).map(room=><button key={room.id} onClick={()=>router.push(`/meet/${encodeURIComponent(room.id)}`)} className="text-left rounded-2xl border border-[var(--uw-border)] bg-[var(--uw-surface-2)] p-4 transition hover:border-[var(--uw-blue)] hover:shadow-md"><span className="flex items-center justify-between gap-2"><strong className="text-sm text-[var(--uw-brand-text)]">{room.name}</strong><span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"/></span><span className="block text-xs text-[var(--uw-muted)] mt-1">Sala permanente · acesso corporativo</span></button>)}
+            {rooms.filter(room => room.permanent).map(room => <button key={room.id} onClick={() => router.push(`/meet/${encodeURIComponent(room.id)}`)} className="group text-left rounded-2xl border border-[var(--uw-border)] bg-[var(--uw-surface-2)] p-4 transition hover:border-[var(--uw-blue)] hover:shadow-md">
+              <span className="flex items-center justify-between gap-2"><strong className="text-sm text-[var(--uw-brand-text)]">{room.name}</strong><span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" /></span>
+              <span className="block text-xs text-[var(--uw-muted)] mt-1">Sala permanente · acesso exclusivo desta conta</span>
+            </button>)}
           </div>
           {canCreatePermanent && <form onSubmit={e=>{e.preventDefault();void createPermanentRoom()}} className="mt-4 flex flex-col sm:flex-row gap-2">
             <input required maxLength={80} value={permanentName} onChange={e=>setPermanentName(e.target.value)} placeholder="Nome da nova sala permanente" aria-label="Nome da nova sala permanente" className="flex-1 min-w-0 rounded-xl border border-[var(--uw-border)] bg-[var(--uw-surface-2)] px-3 py-2.5 text-sm" />
             <button disabled={creatingPermanent||!permanentName.trim()} className="rounded-xl bg-[var(--uw-brand)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{creatingPermanent?"Criando…":"Criar sala permanente"}</button>
           </form>}
-          {roomsLoaded && rooms.length === 0 && !roomsError && <p className="mt-3 text-xs text-[var(--uw-muted-2)]">Salas permanentes disponíveis apenas para contas @redeunique.com.br.</p>}
+          {roomsLoaded && !rooms.some(room => room.permanent) && !roomsError && <p className="mt-3 text-xs text-[var(--uw-muted-2)]">Você ainda não criou salas permanentes. Crie uma para manter seu espaço de reunião disponível na sua conta.</p>}
         </section>
       </div>
     </div>
