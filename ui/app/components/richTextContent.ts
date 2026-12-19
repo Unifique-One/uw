@@ -1,4 +1,4 @@
-import DOMPurify from "isomorphic-dompurify";
+import createDOMPurify from "dompurify";
 import type { JSONContent } from "@tiptap/core";
 
 export type RichTextInput = {
@@ -17,7 +17,11 @@ const ALLOWED_ATTR = [
 ];
 
 export function sanitizeRichTextHTML(html: string) {
-  return DOMPurify.sanitize(html, {
+  // This helper is also imported by client components that Next prerenders.
+  // Never place legacy HTML in server output; the rich-text components render
+  // a placeholder until hydration, then sanitize with the browser DOM.
+  if (typeof window === "undefined") return html;
+  return createDOMPurify(window).sanitize(html, {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
     FORBID_TAGS: ["script", "style", "iframe", "object", "embed", "form", "svg", "math"],

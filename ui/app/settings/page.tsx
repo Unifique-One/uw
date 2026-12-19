@@ -20,6 +20,7 @@ export default function SettingsPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [draggingAvatar, setDraggingAvatar] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -56,8 +57,20 @@ export default function SettingsPage() {
       setError("A imagem deve ter no máximo 2 MB.");
       return;
     }
+    // Evita acumular URLs temporárias quando o usuário testa mais de uma foto.
+    if (preview.startsWith("blob:")) URL.revokeObjectURL(preview);
     setFile(selected);
     setPreview(URL.createObjectURL(selected));
+    if (fileInput.current) fileInput.current.value = "";
+  }
+
+  function cancelAvatarChange() {
+    setFile(null);
+    if (preview.startsWith("blob:")) URL.revokeObjectURL(preview);
+    setPreview("");
+    if (fileInput.current) fileInput.current.value = "";
+    setError("");
+    setNotice("Alteração do avatar cancelada.");
   }
 
   async function saveProfile() {
@@ -130,7 +143,25 @@ export default function SettingsPage() {
         <div><h2 className="text-sm font-bold text-[var(--uw-brand-text)]">Seu perfil</h2><p className="mt-1 text-xs text-[var(--uw-muted)]">Essas informações aparecem na sua conta do Workspace.</p></div>
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[var(--uw-surface)] text-2xl font-bold text-[var(--uw-indigo)] shadow-lg" style={{ backgroundColor: profile.avatarColor }}>{avatar ? <img src={avatar} alt="Prévia do avatar" className="h-full w-full object-cover" /> : initials}</div>
-          <div className="space-y-3"><div className="flex flex-wrap gap-2"><button type="button" onClick={() => fileInput.current?.click()} className="rounded-xl bg-[var(--uw-brand)] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90">Escolher foto ou GIF</button><button type="button" onClick={() => void removeAvatar()} disabled={busy || (!profile.avatarURL && !file)} className="rounded-xl border border-[var(--uw-border)] px-4 py-2.5 text-xs font-semibold text-[var(--uw-text-2)] hover:bg-[var(--uw-surface-3)] disabled:opacity-50">Remover imagem</button></div><input ref={fileInput} type="file" accept="image/png,image/jpeg,image/gif,.png,.jpg,.jpeg,.gif" className="sr-only" aria-label="Escolher foto ou GIF para o avatar" onChange={(event) => chooseFile(event.target.files?.[0])}/><p className="text-xs text-[var(--uw-muted)]">PNG, JPEG ou GIF animado, até 2 MB. GIFs são mantidos animados.</p><div><p className="mb-2 text-[11px] font-semibold text-[var(--uw-text-2)]">Cor das iniciais</p><div className="flex gap-2">{AVATAR_COLORS.map((color) => <button key={color} type="button" onClick={() => setProfile((current) => ({ ...current, avatarColor: color }))} aria-label={`Selecionar cor ${color}`} aria-pressed={profile.avatarColor === color} className={`h-7 w-7 rounded-full border-2 ${profile.avatarColor === color ? "border-[var(--uw-text)] ring-2 ring-[var(--uw-accent)]" : "border-transparent"}`} style={{ backgroundColor: color }} />)}</div></div></div>
+          <div className="min-w-0 flex-1 space-y-3">
+            <div
+              onDragEnter={(event) => { event.preventDefault(); setDraggingAvatar(true); }}
+              onDragOver={(event) => event.preventDefault()}
+              onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDraggingAvatar(false); }}
+              onDrop={(event) => { event.preventDefault(); setDraggingAvatar(false); chooseFile(event.dataTransfer.files?.[0]); }}
+              className={`rounded-2xl border border-dashed p-4 transition ${draggingAvatar ? "border-[var(--uw-accent)] bg-[var(--uw-accent)]/10" : "border-[var(--uw-border)] bg-[var(--uw-surface-2)]"}`}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => fileInput.current?.click()} className="rounded-xl bg-[var(--uw-brand)] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90">Escolher foto ou GIF</button>
+                {file && <button type="button" onClick={cancelAvatarChange} disabled={busy} className="rounded-xl border border-[var(--uw-border)] px-3 py-2.5 text-xs font-semibold text-[var(--uw-text-2)] hover:bg-[var(--uw-surface-3)] disabled:opacity-50">Cancelar alteração</button>}
+                {!file && profile.avatarURL && <button type="button" onClick={() => void removeAvatar()} disabled={busy} className="rounded-xl border border-[var(--uw-border)] px-3 py-2.5 text-xs font-semibold text-[var(--uw-text-2)] hover:bg-[var(--uw-surface-3)] disabled:opacity-50">Remover avatar</button>}
+              </div>
+              <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/gif,.png,.jpg,.jpeg,.gif" className="sr-only" aria-label="Escolher foto ou GIF para o avatar" onChange={(event) => chooseFile(event.target.files?.[0])}/>
+              <p className="mt-3 text-xs text-[var(--uw-muted)]">Arraste uma imagem até aqui ou escolha um arquivo. PNG, JPEG e GIF animado, até 2 MB.</p>
+              {file && <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--uw-text-2)]"><span className="max-w-full truncate font-semibold">{file.name}</span><span>{(file.size / 1024).toFixed(0)} KB</span><span>{file.type === "image/gif" ? "GIF animado preservado" : file.type === "image/png" ? "PNG" : "JPEG"}</span><span>Prévia ainda não salva</span></div>}
+            </div>
+            <div><p className="mb-2 text-[11px] font-semibold text-[var(--uw-text-2)]">Cor das iniciais</p><div className="flex gap-2">{AVATAR_COLORS.map((color) => <button key={color} type="button" onClick={() => setProfile((current) => ({ ...current, avatarColor: color }))} aria-label={`Selecionar cor ${color}`} aria-pressed={profile.avatarColor === color} className={`h-7 w-7 rounded-full border-2 ${profile.avatarColor === color ? "border-[var(--uw-text)] ring-2 ring-[var(--uw-accent)]" : "border-transparent"}`} style={{ backgroundColor: color }} />)}</div></div>
+          </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2"><label className="space-y-1.5"><span className="text-xs font-semibold text-[var(--uw-text-2)]">Nome de exibição</span><input maxLength={80} value={profile.displayName} onChange={(event) => setProfile((current) => ({ ...current, displayName: event.target.value }))} className="w-full rounded-xl border border-[var(--uw-border)] bg-[var(--uw-surface-2)] px-3 py-2.5 text-sm text-[var(--uw-text)] outline-none focus:border-[var(--uw-accent)]" placeholder="Como as pessoas verão seu nome" /></label><label className="space-y-1.5"><span className="text-xs font-semibold text-[var(--uw-text-2)]">E-mail da conta</span><input value={profile.email} readOnly className="w-full rounded-xl border border-[var(--uw-border)] bg-[var(--uw-surface-3)] px-3 py-2.5 text-sm text-[var(--uw-muted)]" /></label></div>
         <label className="block space-y-1.5"><span className="text-xs font-semibold text-[var(--uw-text-2)]">Status</span><input maxLength={120} value={profile.statusMessage} onChange={(event) => setProfile((current) => ({ ...current, statusMessage: event.target.value }))} className="w-full rounded-xl border border-[var(--uw-border)] bg-[var(--uw-surface-2)] px-3 py-2.5 text-sm text-[var(--uw-text)] outline-none focus:border-[var(--uw-accent)]" placeholder="Compartilhe uma mensagem curta"/><span className="block text-right text-[10px] text-[var(--uw-muted)]">{profile.statusMessage.length}/120</span></label>
