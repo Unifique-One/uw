@@ -110,8 +110,8 @@ function MeetEntry() {
   }
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center py-6">
-      <div className="uw-card rounded-3xl p-6 sm:p-8 max-w-3xl w-full">
+    <div className="min-h-[70vh] flex items-start justify-center py-6">
+      <div className="uw-card rounded-3xl p-6 sm:p-8 w-full max-w-[1360px]">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-11 h-11 rounded-2xl bg-[var(--uw-surface-3)] flex items-center justify-center shrink-0">
             <img src="/icons/uw-meet.svg" alt="" className="w-6 h-6" />
@@ -122,6 +122,8 @@ function MeetEntry() {
           </div>
         </div>
 
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1.05fr)_minmax(380px,0.95fr)]">
+        <section className="min-w-0">
         <button onClick={() => void createRoom()} disabled={creating}
           className="w-full px-5 py-3.5 rounded-xl bg-[var(--uw-brand)] hover:opacity-90 disabled:opacity-60 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
           {creating && <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />}
@@ -156,7 +158,9 @@ function MeetEntry() {
           No plano gratuito, reuniões têm até 10 minutos de vídeo.
         </p>
 
-        <section className="mt-8 border-t border-[var(--uw-border)] pt-6" aria-labelledby="meet-rooms-title">
+        </section>
+
+        <section className="min-w-0 border-t border-[var(--uw-border)] pt-6 xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0" aria-labelledby="meet-rooms-title">
           <div className="flex items-start justify-between gap-3 mb-4">
             <div><h2 id="meet-rooms-title" className="text-base font-bold text-[var(--uw-brand-text)]">Minhas salas permanentes</h2><p className="text-xs text-[var(--uw-muted)] mt-1">Suas salas ficam visíveis e acessíveis somente pela sua conta.</p></div>
             <span className="shrink-0 px-2.5 py-1 rounded-full bg-[var(--uw-brand-soft)] text-[var(--uw-brand-text)] text-[10px] font-semibold">Privadas desta conta</span>
@@ -174,6 +178,7 @@ function MeetEntry() {
           </form>}
           {roomsLoaded && !rooms.some(room => room.permanent) && !roomsError && <p className="mt-3 text-xs text-[var(--uw-muted-2)]">Você ainda não criou salas permanentes. Crie uma para manter seu espaço de reunião disponível na sua conta.</p>}
         </section>
+        </div>
       </div>
     </div>
   );

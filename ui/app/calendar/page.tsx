@@ -202,7 +202,7 @@ function CalendarView() {
             <div
               key={i}
               onClick={() => day && openAdd(day)}
-              className={`min-h-[86px] rounded-xl border p-1.5 transition ${day ? "border-[var(--uw-border)] bg-[var(--uw-surface-2)] hover:border-[var(--uw-accent)]/50 cursor-pointer" : "border-transparent"}`}
+              className={`min-h-[100px] lg:min-h-[124px] rounded-xl border p-2 transition ${day ? "border-[var(--uw-border)] bg-[var(--uw-surface-2)] hover:border-[var(--uw-accent)]/50 cursor-pointer" : "border-transparent"}`}
             >
               {day && (
                 <>
