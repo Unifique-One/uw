@@ -61,10 +61,23 @@ func Init(url string) {
 		email      TEXT NOT NULL,
 		title      TEXT NOT NULL DEFAULT '',
 		content    TEXT NOT NULL DEFAULT '',
+		content_format TEXT NOT NULL DEFAULT 'legacy',
 		created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
 		updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 	);
+	ALTER TABLE notes ADD COLUMN IF NOT EXISTS content_format TEXT NOT NULL DEFAULT 'legacy';
 	CREATE INDEX IF NOT EXISTS notes_email_idx ON notes (email, updated_at DESC);
+	CREATE TABLE IF NOT EXISTS notes_versions (
+		id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+		note_id UUID NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
+		email TEXT NOT NULL,
+		title TEXT NOT NULL DEFAULT '',
+		content TEXT NOT NULL DEFAULT '',
+		content_format TEXT NOT NULL DEFAULT 'legacy',
+		created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+	);
+	ALTER TABLE notes_versions ADD COLUMN IF NOT EXISTS content_format TEXT NOT NULL DEFAULT 'legacy';
+	CREATE INDEX IF NOT EXISTS notes_versions_owner_idx ON notes_versions(email, note_id, created_at DESC);
 
 	CREATE TABLE IF NOT EXISTS calendar_events (
 		id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -124,6 +137,15 @@ func Init(url string) {
 		updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 	);
 	CREATE INDEX IF NOT EXISTS uw_contacts_owner_idx ON uw_contacts (owner_email, name);
+	CREATE TABLE IF NOT EXISTS uw_profiles (
+		owner_email TEXT PRIMARY KEY,
+		display_name TEXT NOT NULL DEFAULT '',
+		status_message TEXT NOT NULL DEFAULT '',
+		avatar_color TEXT NOT NULL DEFAULT '#FFDB00',
+		avatar_data BYTEA,
+		avatar_mime TEXT NOT NULL DEFAULT '',
+		updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+	);
 
 	CREATE TABLE IF NOT EXISTS chat_messages (
 		id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -155,11 +177,20 @@ func ctxTO() (context.Context, context.CancelFunc) {
 // ---------------------------------------------------------------------------
 
 type Note struct {
-	ID        string    `json:"id"`
-	Title     string    `json:"title"`
-	Content   string    `json:"content"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
+	ID            string    `json:"id"`
+	Title         string    `json:"title"`
+	Content       string    `json:"content"`
+	ContentFormat string    `json:"contentFormat"`
+	CreatedAt     time.Time `json:"createdAt"`
+	UpdatedAt     time.Time `json:"updatedAt"`
+}
+
+type NoteVersion struct {
+	ID            string    `json:"id"`
+	Title         string    `json:"title"`
+	Content       string    `json:"content"`
+	ContentFormat string    `json:"contentFormat"`
+	CreatedAt     time.Time `json:"createdAt"`
 }
 
 func ListNotes(email string) ([]Note, error) {
@@ -168,7 +199,7 @@ func ListNotes(email string) ([]Note, error) {
 	}
 	ctx, cancel := ctxTO()
 	defer cancel()
-	rows, err := pool.Query(ctx, `SELECT id, title, content, created_at, updated_at FROM notes WHERE email=$1 ORDER BY updated_at DESC`, email)
+	rows, err := pool.Query(ctx, `SELECT id, title, content, content_format, created_at, updated_at FROM notes WHERE email=$1 ORDER BY updated_at DESC`, email)
 	if err != nil {
 		return nil, err
 	}
@@ -176,7 +207,7 @@ func ListNotes(email string) ([]Note, error) {
 	out := []Note{}
 	for rows.Next() {
 		var n Note
-		if err := rows.Scan(&n.ID, &n.Title, &n.Content, &n.CreatedAt, &n.UpdatedAt); err != nil {
+		if err := rows.Scan(&n.ID, &n.Title, &n.Content, &n.ContentFormat, &n.CreatedAt, &n.UpdatedAt); err != nil {
 			return nil, err
 		}
 		out = append(out, n)
@@ -184,28 +215,122 @@ func ListNotes(email string) ([]Note, error) {
 	return out, rows.Err()
 }
 
-func CreateNote(email, title, content string) (Note, error) {
+func CreateNote(email, title, content, contentFormat string) (Note, error) {
 	ctx, cancel := ctxTO()
 	defer cancel()
 	var n Note
-	err := pool.QueryRow(ctx, `INSERT INTO notes (email, title, content) VALUES ($1,$2,$3)
-		RETURNING id, title, content, created_at, updated_at`, email, title, content).
-		Scan(&n.ID, &n.Title, &n.Content, &n.CreatedAt, &n.UpdatedAt)
+	err := pool.QueryRow(ctx, `INSERT INTO notes (email, title, content, content_format) VALUES ($1,$2,$3,$4)
+		RETURNING id, title, content, content_format, created_at, updated_at`, email, title, content, contentFormat).
+		Scan(&n.ID, &n.Title, &n.Content, &n.ContentFormat, &n.CreatedAt, &n.UpdatedAt)
 	return n, err
 }
 
-func UpdateNote(email, id, title, content string) (Note, error) {
+func UpdateNote(email, id, title, content, contentFormat string) (Note, error) {
 	ctx, cancel := ctxTO()
 	defer cancel()
-	var n Note
-	err := pool.QueryRow(ctx, `UPDATE notes SET title=$1, content=$2, updated_at=now()
-		WHERE email=$3 AND id=$4
-		RETURNING id, title, content, created_at, updated_at`, title, content, email, id).
-		Scan(&n.ID, &n.Title, &n.Content, &n.CreatedAt, &n.UpdatedAt)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return n, ErrNotFound
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		return Note{}, err
 	}
-	return n, err
+	defer tx.Rollback(ctx)
+	var oldTitle, oldContent, oldFormat string
+	err = tx.QueryRow(ctx, `SELECT title,content,content_format FROM notes WHERE email=$1 AND id=$2 FOR UPDATE`, email, id).Scan(&oldTitle, &oldContent, &oldFormat)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Note{}, ErrNotFound
+	}
+	if err != nil {
+		return Note{}, err
+	}
+	if oldTitle != title || oldContent != content || oldFormat != contentFormat {
+		if _, err := tx.Exec(ctx, `INSERT INTO notes_versions(note_id,email,title,content,content_format) VALUES($1,$2,$3,$4,$5)`, id, email, oldTitle, oldContent, oldFormat); err != nil {
+			return Note{}, err
+		}
+	}
+	var n Note
+	err = tx.QueryRow(ctx, `UPDATE notes SET title=$1, content=$2, content_format=$3, updated_at=now()
+		WHERE email=$4 AND id=$5
+		RETURNING id, title, content, content_format, created_at, updated_at`, title, content, contentFormat, email, id).
+		Scan(&n.ID, &n.Title, &n.Content, &n.ContentFormat, &n.CreatedAt, &n.UpdatedAt)
+	if err != nil {
+		return n, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return Note{}, err
+	}
+	return n, nil
+}
+
+func ListNoteVersions(email, noteID string) ([]NoteVersion, error) {
+	if !ready() {
+		return nil, errors.New("store indisponível")
+	}
+	ctx, cancel := ctxTO()
+	defer cancel()
+	var exists bool
+	if err := pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM notes WHERE email=$1 AND id=$2)`, email, noteID).Scan(&exists); err != nil {
+		return nil, err
+	}
+	if !exists {
+		return nil, ErrNotFound
+	}
+	rows, err := pool.Query(ctx, `SELECT v.id::text,v.title,v.content,v.content_format,v.created_at FROM notes_versions v
+		JOIN notes n ON n.id=v.note_id WHERE v.email=$1 AND v.note_id=$2 AND n.email=$1
+		ORDER BY v.created_at DESC LIMIT 50`, email, noteID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	versions := []NoteVersion{}
+	for rows.Next() {
+		var version NoteVersion
+		if err := rows.Scan(&version.ID, &version.Title, &version.Content, &version.ContentFormat, &version.CreatedAt); err != nil {
+			return nil, err
+		}
+		versions = append(versions, version)
+	}
+	return versions, rows.Err()
+}
+
+func RestoreNoteVersion(email, noteID, versionID string) (Note, error) {
+	ctx, cancel := ctxTO()
+	defer cancel()
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		return Note{}, err
+	}
+	defer tx.Rollback(ctx)
+	var title, content, contentFormat string
+	err = tx.QueryRow(ctx, `SELECT title,content,content_format FROM notes_versions WHERE email=$1 AND note_id=$2 AND id=$3`, email, noteID, versionID).Scan(&title, &content, &contentFormat)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Note{}, ErrNotFound
+	}
+	if err != nil {
+		return Note{}, err
+	}
+	var currentTitle, currentContent, currentFormat string
+	err = tx.QueryRow(ctx, `SELECT title,content,content_format FROM notes WHERE email=$1 AND id=$2 FOR UPDATE`, email, noteID).Scan(&currentTitle, &currentContent, &currentFormat)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Note{}, ErrNotFound
+	}
+	if err != nil {
+		return Note{}, err
+	}
+	if currentTitle != title || currentContent != content || currentFormat != contentFormat {
+		if _, err := tx.Exec(ctx, `INSERT INTO notes_versions(note_id,email,title,content,content_format) VALUES($1,$2,$3,$4,$5)`, noteID, email, currentTitle, currentContent, currentFormat); err != nil {
+			return Note{}, err
+		}
+	}
+	var note Note
+	err = tx.QueryRow(ctx, `UPDATE notes SET title=$1,content=$2,content_format=$3,updated_at=now() WHERE email=$4 AND id=$5
+		RETURNING id,title,content,content_format,created_at,updated_at`, title, content, contentFormat, email, noteID).
+		Scan(&note.ID, &note.Title, &note.Content, &note.ContentFormat, &note.CreatedAt, &note.UpdatedAt)
+	if err != nil {
+		return Note{}, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return Note{}, err
+	}
+	return note, nil
 }
 
 func DeleteNote(email, id string) error {

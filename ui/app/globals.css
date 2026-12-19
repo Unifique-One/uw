@@ -123,6 +123,9 @@ body {
 .tiptap-editor h1 { font-size: 1.5rem; font-weight: 700; margin: 0.7rem 0; line-height: 1.25; }
 .tiptap-editor h2 { font-size: 1.25rem; font-weight: 700; margin: 0.6rem 0; line-height: 1.3; }
 .tiptap-editor h3 { font-size: 1.1rem; font-weight: 600; margin: 0.5rem 0; }
+.tiptap-editor h4 { font-size: 1rem; font-weight: 650; margin: 0.5rem 0; }
+.tiptap-editor h5 { font-size: .925rem; font-weight: 650; margin: 0.45rem 0; }
+.tiptap-editor h6 { font-size: .875rem; font-weight: 650; margin: 0.4rem 0; }
 .tiptap-editor ul { list-style: disc; padding-left: 1.5rem; margin: 0.5rem 0; }
 .tiptap-editor ol { list-style: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
 .tiptap-editor li { margin: 0.2rem 0; }
@@ -156,6 +159,40 @@ body {
 .tiptap-editor ul[data-type="taskList"] li > div { flex: 1; }
 .tiptap-editor ul[data-type="taskList"] li[data-checked="true"] > div { color: var(--uw-muted); text-decoration: line-through; }
 .tiptap-editor mark { border-radius: 3px; padding: 0 0.1rem; }
+.richtext-viewer { min-width: 0; overflow-wrap: anywhere; color: var(--uw-text); font-size: .9375rem; line-height: 1.75; }
+.richtext-viewer > * + * { margin-top: .85rem; }
+.richtext-viewer p { min-height: 1.2em; margin: .65rem 0; }
+.richtext-viewer h1, .richtext-viewer h2, .richtext-viewer h3,
+.richtext-viewer h4, .richtext-viewer h5, .richtext-viewer h6 { color: var(--uw-brand-text); font-weight: 700; line-height: 1.3; margin: 1.35em 0 .55em; }
+.richtext-viewer h1 { font-size: 1.8rem; }
+.richtext-viewer h2 { font-size: 1.5rem; }
+.richtext-viewer h3 { font-size: 1.25rem; }
+.richtext-viewer h4 { font-size: 1.1rem; }
+.richtext-viewer h5 { font-size: 1rem; }
+.richtext-viewer h6 { font-size: .9rem; }
+.richtext-viewer ul, .richtext-viewer ol { margin: .75rem 0; padding-left: 1.6rem; }
+.richtext-viewer ul { list-style: disc; }
+.richtext-viewer ol { list-style: decimal; }
+.richtext-viewer li { margin: .3rem 0; }
+.richtext-viewer li p { margin: .2rem 0; }
+.richtext-viewer blockquote { border-left: 3px solid var(--uw-accent); color: var(--uw-muted); margin: 1rem 0; padding: .2rem 0 .2rem 1rem; }
+.richtext-viewer pre { background: var(--uw-surface-3); border: 1px solid var(--uw-border); border-radius: .75rem; font: .85rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; margin: 1rem 0; overflow-x: auto; padding: 1rem; white-space: pre; }
+.richtext-viewer .hljs-comment, .richtext-viewer .hljs-quote { color: var(--uw-muted); font-style: italic; }
+.richtext-viewer .hljs-keyword, .richtext-viewer .hljs-selector-tag, .richtext-viewer .hljs-literal { color: #7c3aed; }
+.richtext-viewer .hljs-string, .richtext-viewer .hljs-attr, .richtext-viewer .hljs-template-tag { color: #07805e; }
+.richtext-viewer .hljs-title, .richtext-viewer .hljs-name, .richtext-viewer .hljs-section { color: #087db4; font-weight: 600; }
+.richtext-viewer .hljs-number, .richtext-viewer .hljs-built_in, .richtext-viewer .hljs-type { color: #bd5b16; }
+.richtext-viewer :not(pre) > code { background: var(--uw-surface-3); border-radius: .35rem; font: .88em ui-monospace, SFMono-Regular, Menlo, monospace; padding: .12rem .35rem; }
+.richtext-viewer a { color: var(--uw-accent); text-decoration: underline; text-underline-offset: 2px; }
+.richtext-viewer img { display: block; height: auto; margin: 1rem 0; max-width: 100%; border-radius: .75rem; }
+.richtext-viewer hr { border: 0; border-top: 1px solid var(--uw-border); margin: 1.5rem 0; }
+.richtext-viewer table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; width: max-content; min-width: 100%; }
+.richtext-viewer th, .richtext-viewer td { border: 1px solid var(--uw-border); min-width: 7rem; padding: .55rem .7rem; text-align: left; vertical-align: top; }
+.richtext-viewer th { background: var(--uw-surface-3); color: var(--uw-brand-text); font-weight: 650; }
+.richtext-viewer ul[data-type="taskList"] { list-style: none; padding-left: .25rem; }
+.richtext-viewer ul[data-type="taskList"] li { align-items: flex-start; display: flex; gap: .5rem; }
+.richtext-viewer ul[data-type="taskList"] li label { display: flex; gap: .5rem; }
+.richtext-viewer ul[data-type="taskList"] li[data-checked="true"] > div { color: var(--uw-muted); text-decoration: line-through; }
 
 .uw-action {
   display: inline-flex;

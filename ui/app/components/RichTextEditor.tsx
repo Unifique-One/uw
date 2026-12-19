@@ -1,20 +1,11 @@
 "use client";
 import { EditorContent, useEditor } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import Placeholder from "@tiptap/extension-placeholder";
-import Underline from "@tiptap/extension-underline";
-import Link from "@tiptap/extension-link";
-import Image from "@tiptap/extension-image";
-import TextAlign from "@tiptap/extension-text-align";
-import Highlight from "@tiptap/extension-highlight";
-import TaskList from "@tiptap/extension-task-list";
-import TaskItem from "@tiptap/extension-task-item";
-import { Table, TableRow, TableCell, TableHeader } from "@tiptap/extension-table";
+import { useRef, useState } from "react";
+import { parseRichTextContent, sanitizeRichTextHTML } from "./richTextContent";
+import { richTextExtensions } from "./richTextExtensions";
 
-// Editor de texto rico (Tiptap) reutilizável nos apps Notes e Docs.
-// Toolbar completa rumo a uma experiência tipo Google Docs: formatação de
-// texto, cor/realce, títulos, alinhamento, listas (incl. tarefas), links,
-// imagens e tabelas. O conteúdo é HTML; o backend o persiste (campo content).
+// Editor Tiptap compartilhado. Novas alterações são persistidas como JSON
+// ProseMirror; formatos legados são reconhecidos em parseRichTextContent.
 
 const svg = { className: "w-4 h-4", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 const IconAlignLeft = () => <svg {...svg}><path d="M3 6h18M3 10h12M3 14h18M3 18h12" /></svg>;
@@ -31,30 +22,29 @@ export function RichTextEditor({
   onChange,
   placeholder = "Escreva...",
   minHeight = "min-h-[42vh]",
+  storageFormat = "html",
+  notesTools = false,
 }: {
   content: string;
   onChange: (html: string) => void;
   placeholder?: string;
   minHeight?: string;
+  storageFormat?: "html" | "json";
+  notesTools?: boolean;
 }) {
+  const importRef = useRef<HTMLInputElement>(null);
+  const [wordCount, setWordCount] = useState(0);
+  const initial = parseRichTextContent(content);
   const editor = useEditor({
-    extensions: [
-      StarterKit,
-      Placeholder.configure({ placeholder }),
-      Underline,
-      Link.configure({ openOnClick: false }),
-      Image,
-      Highlight.configure({ multicolor: true }),
-      TextAlign.configure({ types: ["heading", "paragraph"] }),
-      TaskList,
-      TaskItem.configure({ nested: true }),
-      Table.configure({ resizable: true }),
-      TableRow,
-      TableHeader,
-      TableCell,
-    ],
-    content,
-    onUpdate: ({ editor }) => onChange(editor.getHTML()),
+    extensions: richTextExtensions(placeholder),
+    content: initial.content,
+    contentType: initial.contentType,
+    immediatelyRender: false,
+    onCreate: ({ editor }) => setWordCount(countWords(editor.getText())),
+    onUpdate: ({ editor }) => {
+      onChange(storageFormat === "json" ? JSON.stringify(editor.getJSON()) : sanitizeRichTextHTML(editor.getHTML()));
+      setWordCount(countWords(editor.getText()));
+    },
     editorProps: {
       attributes: {
         class: `tiptap-editor ${minHeight} px-5 py-4 text-sm text-[var(--uw-text)] outline-none`,
@@ -64,6 +54,41 @@ export function RichTextEditor({
 
   if (!editor) {
     return <div className={`${minHeight} rounded-xl border border-[var(--uw-border)] bg-[var(--uw-surface-2)] animate-pulse`} />;
+  }
+  const activeEditor = editor;
+
+  function exportFile(name: string, type: string, value: string) {
+    const url = URL.createObjectURL(new Blob([value], { type }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportPDF() {
+    const popup = window.open("", "_blank");
+    if (!popup) return;
+    const html = sanitizeRichTextHTML(activeEditor.getHTML());
+    popup.document.open();
+    popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Nota</title><style>
+      body{font:16px/1.65 Arial,sans-serif;color:#172033;max-width:780px;margin:48px auto;padding:0 24px}
+      h1,h2,h3,h4,h5,h6{line-height:1.25;margin:1.2em 0 .5em}p{margin:.65em 0}
+      blockquote{border-left:3px solid #08cfe8;margin:1em 0;padding:.25em 1em;color:#536174}
+      pre{background:#f1f4f9;padding:16px;border-radius:8px;overflow-wrap:anywhere;white-space:pre-wrap}
+      table{border-collapse:collapse;width:100%}td,th{border:1px solid #cbd5e1;padding:8px;text-align:left}
+      img{max-width:100%;height:auto}a{color:#1c1085}
+    </style></head><body>${html}</body></html>`);
+    popup.document.close();
+    popup.focus();
+    popup.print();
+  }
+
+  async function importFile(file?: File) {
+    if (!file) return;
+    const raw = await file.text();
+    const parsed = parseRichTextContent(raw);
+    activeEditor.commands.setContent(parsed.content, { contentType: parsed.contentType });
   }
 
   const btn = (active: boolean) =>
@@ -104,6 +129,11 @@ export function RichTextEditor({
         <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} className={btn(editor.isActive("heading", { level: 1 }))} title="Título 1">H1</button>
         <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={btn(editor.isActive("heading", { level: 2 }))} title="Título 2">H2</button>
         <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} className={btn(editor.isActive("heading", { level: 3 }))} title="Título 3">H3</button>
+        {notesTools && <>
+          <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 4 }).run()} className={btn(editor.isActive("heading", { level: 4 }))} title="Título 4">H4</button>
+          <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 5 }).run()} className={btn(editor.isActive("heading", { level: 5 }))} title="Título 5">H5</button>
+          <button type="button" onClick={() => editor.chain().focus().toggleHeading({ level: 6 }).run()} className={btn(editor.isActive("heading", { level: 6 }))} title="Título 6">H6</button>
+        </>}
         <button type="button" onClick={() => editor.chain().focus().setParagraph().run()} className={btn(editor.isActive("paragraph") && !editor.isActive("heading"))} title="Texto normal">¶</button>
         {sep}
         <button type="button" onClick={() => editor.chain().focus().setTextAlign("left").run()} className={btn(editor.isActive({ textAlign: "left" }))} title="Alinhar à esquerda"><IconAlignLeft /></button>
@@ -123,6 +153,15 @@ export function RichTextEditor({
         <button type="button" onClick={() => editor.chain().focus().setHorizontalRule().run()} className={btn(false)} title="Linha horizontal">—</button>
         {sep}
         <button type="button" onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()} className={btn(false)} title="Limpar formatação">Tx</button>
+        {notesTools && <>
+          {sep}
+          <input ref={importRef} type="file" accept=".md,.markdown,.html,.htm,.txt,text/markdown,text/html,text/plain" className="hidden" onChange={(event) => { void importFile(event.target.files?.[0]); event.currentTarget.value = ""; }} />
+          <button type="button" onClick={() => importRef.current?.click()} className={btn(false)} title="Importar Markdown, HTML ou texto">Importar</button>
+          <button type="button" onClick={() => exportFile("nota.md", "text/markdown;charset=utf-8", editor.getMarkdown())} className={btn(false)} title="Exportar Markdown">.md</button>
+          <button type="button" onClick={() => exportFile("nota.html", "text/html;charset=utf-8", sanitizeRichTextHTML(editor.getHTML()))} className={btn(false)} title="Exportar HTML">.html</button>
+          <button type="button" onClick={exportPDF} className={btn(false)} title="Imprimir ou salvar como PDF">PDF</button>
+          <span className="px-2 text-[10px] text-[var(--uw-muted)]" aria-live="polite">{wordCount} palavras</span>
+        </>}
       </div>
 
       {/* Controles de tabela (quando o cursor está numa tabela) */}
@@ -144,4 +183,9 @@ export function RichTextEditor({
       <EditorContent editor={editor} />
     </div>
   );
+}
+
+function countWords(value: string) {
+  const text = value.trim();
+  return text ? text.split(/\s+/u).length : 0;
 }

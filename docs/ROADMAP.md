@@ -24,7 +24,7 @@ Plataforma corporativa integrada construindo sobre **Stalwart First Architecture
 | [UW Music](#310-uw-music) | Funkwhale | Música e podcasts | Planejado |
 | [UW Tube](#311-uw-tube) | PeerTube | Vídeos e transmissões | Planejado |
 | UW Search | OpenSearch | Busca unificada | pendente |
-| UW Notes | Tiptap + Yjs | Anotações colaborativas | pendente |
+| [UW Notes](#312-uw-notes) | Tiptap + JSON ProseMirror | Anotações pessoais com histórico | Em evolução |
 | UW Forms | Formbricks | Formulários e pesquisas | pendente |
 | UW Bookings | Stalwart (nativo) ou Cal.com | Agendamento de serviços | pendente |
 | UW Voice | Asterisk + LiveKit SIP | Telefonia corporativa | pendente |
@@ -261,6 +261,18 @@ O UW Tube será um aplicativo em `/tube`, baseado no PeerTube e integrado ao Wor
 - [ ] Validar backup e restauração coordenados de banco, objetos e configurações, além de limites operacionais e custo de armazenamento/transcodificação.
 - [ ] Usar exclusivamente Logz.io para observabilidade; não introduzir Zabbix.
 - [ ] Criar `docs/uwmusic.md` e `docs/uwtube.md` com arquitetura, dependências, segurança, Kubernetes, CI/CD, operação e pendências antes da implementação.
+
+### 3.12 UW Notes
+
+[Implementação, formatos, segurança e critérios de homologação](uwnotes.md)
+
+O UW Notes usa Tiptap para edição rica e o PostgreSQL do appstore para persistência privada por conta. Novas alterações usam JSON ProseMirror. Conteúdo legado permanece intacto até ser editado, quando passa ao formato canônico e tem a versão anterior preservada.
+
+- [ ] Verificar reconhecimento de JSON, HTML, HTML escapado, Markdown e texto puro, preservando tags que estejam em blocos de código.
+- [ ] Homologar formatação depois de salvar, recarregar, editar e reabrir, além de salvamento automático, importação/exportação e visualização sanitizada.
+- [ ] Testar histórico e restauração de versões sem perda do conteúdo atual e sem acesso cruzado entre contas.
+- [ ] Criar e validar backup PostgreSQL antes de aplicar a criação da tabela de versões em produção.
+- [ ] Manter o UW Docs inalterado no fluxo de armazenamento e confirmar regressões do editor compartilhado.
 
 
 ## Phase 4: Integração & Experiência do Usuário

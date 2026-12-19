@@ -49,6 +49,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const { user, loading, refresh } = useAuth();
+  const [profile, setProfile] = useState<{ email?: string; displayName?: string; avatarURL?: string; avatarColor?: string; statusMessage?: string } | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    const loadProfile = () => fetch("/api/profile", { credentials: "same-origin" }).then((response) => response.ok ? response.json() : null).then((data) => { if (active && data) setProfile(data); }).catch(() => undefined);
+    const onUpdated = (event: Event) => setProfile((event as CustomEvent).detail);
+    void loadProfile();
+    window.addEventListener("uw-profile-updated", onUpdated);
+    return () => { active = false; window.removeEventListener("uw-profile-updated", onUpdated); };
+  }, [user]);
   // App correspondente à rota atual (catálogo). Base para os gates de acesso.
   const currentApp = APPS.find((a) => pathname === a.route || pathname.startsWith(a.route + "/"));
   // Trava de acesso: TODO app exige conta criada + login. Os ícones seguem
@@ -125,23 +136,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="w-9 h-9 rounded-full bg-white/10 animate-pulse" />
           ) : user ? (
             <div className="relative">
-              <button
-                onClick={() => { setUserMenuOpen((v) => !v); setNotifOpen(false); }}
-                className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-xl hover:bg-white/10 transition"
-                aria-label="Conta"
-              >
-                <span className="w-8 h-8 rounded-full bg-[var(--uw-yellow)] text-[var(--uw-indigo)] font-bold text-xs flex items-center justify-center">
-                  {(user.name || user.email).charAt(0).toUpperCase()}
-                </span>
-                <span className="hidden md:block text-xs text-white/90 max-w-[10rem] truncate">{user.name || user.email}</span>
-              </button>
+              {(() => {
+                const activeProfile = profile?.email === user.email ? profile : null;
+                const visibleName = activeProfile?.displayName || user.name || user.email;
+                const avatar = activeProfile?.avatarURL;
+                const initials = visibleName.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+                return <button
+                  onClick={() => { setUserMenuOpen((v) => !v); setNotifOpen(false); }}
+                  className="flex items-center gap-2 rounded-xl py-1 pl-1 pr-2 transition hover:bg-white/10"
+                  aria-label="Conta"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-[var(--uw-indigo)]" style={{ backgroundColor: activeProfile?.avatarColor || "var(--uw-yellow)" }}>
+                    {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : initials}
+                  </span>
+                  <span className="hidden max-w-[10rem] truncate text-xs text-white/90 md:block">{visibleName}</span>
+                </button>;
+              })()}
               {userMenuOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
                   <div className="absolute right-0 mt-2 w-56 z-50 rounded-2xl bg-[var(--uw-surface)] border border-[var(--uw-border)] shadow-xl py-2 text-[var(--uw-text)]">
                     <div className="px-4 py-2 border-b border-[var(--uw-border)]">
-                      <p className="text-xs font-semibold truncate">{user.name}</p>
+                      <p className="text-xs font-semibold truncate">{(profile?.email === user.email && profile.displayName) || user.name}</p>
                       <p className="text-[11px] text-[var(--uw-muted)] truncate">{user.email}</p>
+                      {profile?.email === user.email && profile.statusMessage && <p className="mt-1 truncate text-[10px] text-[var(--uw-muted)]">{profile.statusMessage}</p>}
                     </div>
                     <Link href="/settings" className="block px-4 py-2 text-xs hover:bg-[var(--uw-surface-3)]" onClick={() => setUserMenuOpen(false)}>Configurações</Link>
                     <Link href="/admin" className="block px-4 py-2 text-xs hover:bg-[var(--uw-surface-3)]" onClick={() => setUserMenuOpen(false)}>Console</Link>
