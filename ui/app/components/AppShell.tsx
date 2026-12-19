@@ -228,7 +228,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <main className="flex-1 min-w-0 flex flex-col justify-between">
-          <div className="w-full max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+          <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               {pathname !== "/drive" && pathname !== "/mail" && pathname !== "/s3" && <button onClick={() => setSearchOpen(true)} className="flex-1 flex items-center justify-between bg-[var(--uw-surface)] border border-[var(--uw-border)] hover:border-[var(--uw-accent)]/60 rounded-2xl px-4 py-3 shadow-[0_2px_10px_var(--uw-shadow-soft)] transition text-left group">
                 <div className="flex items-center gap-3">
@@ -243,7 +243,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <footer className="py-5 text-center text-xs text-[var(--uw-muted)] border-t border-[var(--uw-border)] mt-8">
-            <div className="w-full max-w-[1560px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+            <div className="w-full max-w-[1680px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
               <span>© 2026 Unifique Workspace • Infraestrutura Privada Unifique Cloud</span>
               <div className="flex items-center gap-4 text-[11px]">
                 <Link href="/admin" className="hover:text-[var(--uw-accent)] transition">UW Console</Link>
