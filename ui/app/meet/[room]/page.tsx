@@ -155,7 +155,7 @@ export default function MeetRoomPage() {
   const connecting = phase === "connecting";
   return (
     <div className="min-h-[70vh] flex items-center justify-center">
-      <div className="uw-card rounded-3xl p-6 sm:p-8 max-w-3xl w-full">
+      <div className="uw-card rounded-3xl p-6 sm:p-8 w-full max-w-[1360px]">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-11 h-11 rounded-2xl bg-[var(--uw-surface-3)] flex items-center justify-center shrink-0">
             <img src="/icons/uw-meet.svg" alt="" className="w-6 h-6" />

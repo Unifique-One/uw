@@ -87,7 +87,10 @@ export default function Page(){
  const messages=box.messages.filter(m=>(folder==="star"?m.starred&&m.folder!=="trash":folder===m.folder)&&[m.from,m.to,m.subject,m.body].some(s=>s.toLowerCase().includes(term)));
  const count=box.messages.filter(m=>m.folder==="inbox"&&m.unread).length;
  return <div className="uwm">
-  <header><h1>UW Mail</h1><span>{box.email}</span><strong>Correio interno</strong></header>
+  <header className="uwm-heading">
+   <div className="uwm-brand-title"><img src="/icons/uw-mail.svg" alt=""/><h1>UW Mail</h1></div>
+   <span>{box.email}</span><strong>Correio interno</strong>
+  </header>
   <div className="uwm-shell">
    <nav aria-label="Pastas de correio">
     <button className="uwm-main" disabled={busy||!!draft||!box.email} onClick={()=>{setCurrent(undefined);setNotice("");setDraft(empty)}}>＋ Escrever</button>

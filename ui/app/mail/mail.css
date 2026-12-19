@@ -1,18 +1,22 @@
 .uwm{font-size:14px;color:var(--uw-text);--line:1px solid var(--uw-border)}
 .uwm header,.uwm-tools,.uwm-row{display:flex;align-items:center;gap:10px}
 .uwm header,.uwm-tools{justify-content:space-between;flex-wrap:wrap;margin-bottom:18px;overflow-wrap:anywhere}
+.uwm .uwm-heading{justify-content:flex-start;gap:14px}
+.uwm-brand-title{display:flex;align-items:center;gap:12px;min-width:0}
+.uwm-brand-title img{width:42px;height:42px;object-fit:contain;flex:none;border-radius:12px;box-shadow:0 3px 12px var(--uw-shadow-soft)}
+.uwm-heading>span{margin-left:auto;color:var(--uw-muted);font-size:13px;overflow-wrap:anywhere}
 .uwm header strong,.uwm [aria-current]{background:var(--uw-brand-soft);color:var(--uw-brand-text);border-radius:14px}
 .uwm header strong{padding:7px 13px;font-size:12px}
 .uwm h1{font-size:26px;font-weight:750;letter-spacing:-1px}
 .uwm h2{font-size:19px;font-weight:650}
-.uwm-shell{display:grid;grid-template-columns:205px minmax(0,1fr);background:var(--uw-surface);border:var(--line);border-radius:22px;overflow:hidden;min-height:580px}
+.uwm-shell{display:grid;grid-template-columns:230px minmax(0,1fr);background:var(--uw-surface);border:var(--line);border-radius:22px;overflow:hidden;min-height:max(580px,min(760px,calc(100dvh - 250px)))}
 .uwm nav{display:flex;flex-direction:column;background:var(--uw-surface-2);padding:16px;gap:5px}
 .uwm button{cursor:pointer;text-align:left;padding:10px 12px;font-weight:550;border-radius:12px}
 .uwm button:hover,.uwm-row:hover,.uwm-tools button{background:var(--uw-surface-3)}
 .uwm button:disabled{opacity:.55;cursor:default}
 .uwm .uwm-main,.uwm .uwm-main:hover{background:var(--uw-indigo);color:white;text-align:center;padding:13px 20px}
 .uwm nav b{float:right}
-.uwm section{padding:24px;min-width:0;overflow-wrap:anywhere}
+.uwm section{padding:clamp(20px,2.2vw,32px);min-width:0;overflow-wrap:anywhere}
 .uwm :is(input,textarea){width:100%;padding:12px;border:var(--line);background:var(--uw-surface-2);border-radius:12px;margin:5px 0 14px}
 .uwm :is(input,textarea,button):focus-visible{outline:2px solid var(--uw-blue)}
 .uwm p,.uwm small,.uwm time{color:var(--uw-muted);font-size:13px;margin:8px 0}
@@ -30,7 +34,10 @@
 .uwm-empty{text-align:center;padding:75px 0}
 .uwm-empty span{font-size:64px;color:var(--uw-blue)}
 @media(max-width:850px){
-.uwm-shell{display:block}
+.uwm .uwm-heading{gap:9px}
+.uwm-brand-title img{width:36px;height:36px}
+.uwm-heading>span{flex-basis:100%;margin-left:45px}
+.uwm-shell{display:block;min-height:0}
 .uwm nav{flex-direction:row;overflow:auto;white-space:nowrap;padding:8px}
 .uwm nav button{flex:none}
 .uwm section{padding:14px}
