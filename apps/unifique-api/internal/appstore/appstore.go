@@ -1,7 +1,6 @@
-// Package appstore é a camada de dados dos apps do Workspace (Notes, Calendar,
-// Docs e Meet), persistida em postgres (banco "workspace"). Os registros de
-// produtividade são escopados por e-mail (dono da sessão); as salas do Meet
-// têm dono + lista de convidados (acesso controlado por e-mail).
+// Package appstore é a camada de dados dos apps do Workspace, persistida em
+// postgres (banco "workspace"). Dados pessoais são escopados por e-mail do
+// dono da sessão; salas temporárias do Meet usam dono + lista de convidados.
 package appstore
 
 import (

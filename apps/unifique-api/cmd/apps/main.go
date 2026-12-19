@@ -41,7 +41,7 @@ func main() {
 
 	// Store de planos (postgres) - necessário para o freemium (plano pago).
 	auth.InitStore()
-	// Store dos apps de produtividade (notes, calendar, docs) no postgres.
+	// Store dos apps de produtividade e contatos no postgres.
 	appstore.Init(os.Getenv("DATABASE_URL"))
 	// UW Drive: storage S3 (bucket próprio de 5 GB por conta).
 	drive.InitS3()
@@ -75,6 +75,9 @@ func main() {
 	http.HandleFunc("/api/calendar/events/", calendar.Handler)
 	http.HandleFunc("/api/contacts", contacts.Handler)
 	http.HandleFunc("/api/contacts/", contacts.Handler)
+	// The ingress strips /api before forwarding requests to the backend.
+	http.HandleFunc("/contacts", contacts.Handler)
+	http.HandleFunc("/contacts/", contacts.Handler)
 	http.HandleFunc("/api/drive", drive.Handler)
 	http.HandleFunc("/api/drive/", drive.Handler)
 	http.HandleFunc("/api/s3", s3.Handler)
