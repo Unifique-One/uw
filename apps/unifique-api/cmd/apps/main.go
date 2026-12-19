@@ -20,6 +20,7 @@ import (
 	"unifique-api/apps/mail"
 	"unifique-api/apps/meet"
 	"unifique-api/apps/notes"
+	"unifique-api/apps/profile"
 	"unifique-api/apps/s3"
 	"unifique-api/apps/tasks"
 	"unifique-api/internal/appstore"
@@ -112,6 +113,10 @@ func main() {
 	http.HandleFunc("/notes/", notes.Handler)
 	http.HandleFunc("/api/notes", notes.Handler)
 	http.HandleFunc("/api/notes/", notes.Handler)
+	http.HandleFunc("/profile", profile.Handler)
+	http.HandleFunc("/profile/", profile.Handler)
+	http.HandleFunc("/api/profile", profile.Handler)
+	http.HandleFunc("/api/profile/", profile.Handler)
 	http.HandleFunc("/docs", docs.Handler)
 	http.HandleFunc("/docs/", docs.Handler)
 	http.HandleFunc("/api/docs", docs.Handler)

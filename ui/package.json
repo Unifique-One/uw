@@ -6,9 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:notes": "node --experimental-strip-types --test tests/richTextContent.test.mjs"
   },
   "dependencies": {
+    "@tiptap/extension-code-block-lowlight": "3.35.2",
     "@tiptap/extension-color": "^3.35.2",
     "@tiptap/extension-highlight": "^3.35.2",
     "@tiptap/extension-image": "^3.35.2",
@@ -23,9 +25,12 @@
     "@tiptap/extension-text-align": "^3.35.2",
     "@tiptap/extension-text-style": "^3.35.2",
     "@tiptap/extension-underline": "^3.35.2",
+    "@tiptap/markdown": "3.35.2",
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
+    "isomorphic-dompurify": "4.10.0",
     "livekit-client": "^2.26.3",
+    "lowlight": "3.3.0",
     "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
