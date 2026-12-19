@@ -25,7 +25,7 @@ As rotas CRUD existentes continuam escopadas pelo e-mail da sessão autenticada.
 
 ## Segurança
 
-`isomorphic-dompurify` sanitiza HTML legado antes de abrir no editor e sanitiza a saída do ProseMirror antes da visualização e exportação HTML/PDF. O conteúdo JSON é tratado como dado, não como HTML confiável. A visualização aceita somente os elementos e atributos necessários a documentos ricos; scripts, iframes, eventos inline e objetos ativos são removidos. O acesso às notas e versões depende da sessão e do proprietário da conta.
+`DOMPurify` sanitiza HTML legado antes de abrir no editor e sanitiza a saída do ProseMirror antes da visualização e exportação HTML/PDF. A sanitização acontece no navegador: durante o prerender do Next.js, o editor e o visualizador retornam somente um placeholder, sem inserir o HTML legado na saída do servidor. O conteúdo JSON é tratado como dado, não como HTML confiável. A visualização aceita somente os elementos e atributos necessários a documentos ricos; scripts, iframes, eventos inline e objetos ativos são removidos. O acesso às notas e versões depende da sessão e do proprietário da conta.
 
 Imagens inseridas no editor usam URL; não há upload de arquivos embutidos em base64. Antes de habilitar upload de mídia, definir armazenamento privado, validação de tipo/tamanho, antivírus e autorização por tenant.
 

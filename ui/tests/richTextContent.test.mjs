@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { JSDOM } from "jsdom";
 import { parseRichTextContent, richTextPreview, sanitizeRichTextHTML } from "../app/components/richTextContent.ts";
+
+globalThis.window = new JSDOM("").window;
 
 test("recognizes canonical ProseMirror JSON without changing code samples", () => {
   const json = JSON.stringify({ type: "doc", content: [{ type: "codeBlock", content: [{ type: "text", text: "<h1>literal code</h1>" }] }] });

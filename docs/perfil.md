@@ -6,6 +6,7 @@ O perfil é isolado pelo e-mail obtido da sessão autenticada. O usuário pode s
 
 - Formatos aceitos: PNG, JPEG e GIF, incluindo GIF animado.
 - Limite de 2 MiB por arquivo e 4096 x 4096 pixels, com limite de 16 milhões de pixels.
+- Seleção de arquivo ou arrastar e soltar, prévia antes de salvar, indicação de tipo/tamanho e cancelamento da troca.
 - A API verifica assinatura e tipo real do arquivo; não confia no nome nem no MIME informado pelo navegador.
 - O avatar fica em `uw_profiles` no PostgreSQL e é entregue por rota autenticada com `nosniff` e cache privado.
 - A remoção volta a exibir as iniciais com uma cor da paleta Unifique.
