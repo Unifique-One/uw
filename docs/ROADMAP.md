@@ -21,6 +21,8 @@ Plataforma corporativa integrada construindo sobre **Stalwart First Architecture
 | [UW Sign](#37-uw-sign) | Documenso | Assinaturas eletrônicas | Planejado |
 | [UW Whiteboard](#38-uw-whiteboard) | Excalidraw + Excalidraw Room | Quadro colaborativo | Planejado |
 | [UW Vault](#36-uw-vault) | Vaultwarden | Cofre privado por conta | Planejado |
+| [UW Music](#310-uw-music) | Funkwhale | Música e podcasts | Planejado |
+| [UW Tube](#311-uw-tube) | PeerTube | Vídeos e transmissões | Planejado |
 | UW Search | OpenSearch | Busca unificada | pendente |
 | UW Notes | Tiptap + Yjs | Anotações colaborativas | pendente |
 | UW Forms | Formbricks | Formulários e pesquisas | pendente |
@@ -220,6 +222,45 @@ O UW S3 será um aplicativo integrado em `/s3` para clientes que já contrataram
 - [ ] Nenhum teste destrutivo executado em buckets reais de clientes. Operações opcionais só aparecem se suportadas e autorizadas.
 - [ ] Layout, teclado, leitor de tela, temas e recarga direta da rota verificados.
 - [ ] Runbook, backup, observabilidade Logz.io, limites operacionais e reversão revisados antes da produção.
+
+### 3.10 UW Music
+
+[Requisitos do produto](produto.md)
+
+O UW Music será um aplicativo em `/music`, baseado no Funkwhale e integrado ao Workspace. A proposta inclui bibliotecas privadas por conta, música e podcasts, com reprodução persistente durante a navegação. O domínio de serviço proposto é `music.unifique.cloud`. Usar o ícone `uw-music.svg` disponível no repositório ou no diretório `/opt/uw`, após validar sua origem e inclusão no CI/CD.
+
+| Fase | Entrega e critério de aceite |
+|---|---|
+| 01 Descoberta | Fixar versão do Funkwhale, revisar licença e APIs, validar suporte a OIDC/SSO e registrar limites de personalização e operação. |
+| 02 Integração | Adicionar `/music` ao launcher e navegação, com identidade Unifique e autenticação central. Preservar navegação e estado do player entre rotas. |
+| 03 Conteúdo | Homologar bibliotecas privadas, álbuns, artistas, playlists, favoritos, histórico e upload autorizado. Validar reprodução e permissões por conta. |
+| 04 Armazenamento | Avaliar Dell ECS pelo endpoint S3 contratado, com credenciais segregadas do serviço. Definir limites, formatos e política de retenção antes de habilitar uploads. |
+| 05 Operação | Integrar PostgreSQL/Redis com isolamento lógico e credenciais próprias, K3s, GitHub Actions e Logz.io. Desabilitar federação pública inicialmente. |
+| 06 Liberação | Testar isolamento entre contas, acessibilidade, responsividade, restauração, atualização e reversão. Avançar para homologação e produção mediante aprovação. |
+
+### 3.11 UW Tube
+
+[Requisitos do produto](produto.md)
+
+O UW Tube será um aplicativo em `/tube`, baseado no PeerTube e integrado ao Workspace. A proposta inclui canais individuais e empresariais, vídeos públicos ou privados, transmissão ao vivo e streaming adaptativo. O domínio de serviço proposto é `tube.unifique.cloud`. Usar o ícone `uw-tube.svg` disponível no repositório ou no diretório `/opt/uw`, após validar sua origem e inclusão no CI/CD.
+
+| Fase | Entrega e critério de aceite |
+|---|---|
+| 01 Descoberta | Fixar versão do PeerTube e FFmpeg, revisar licenças, dependências de transcodificação e requisitos de capacidade, além de validar OIDC/SSO e APIs. |
+| 02 Integração | Adicionar `/tube` ao launcher e navegação, com identidade Unifique e autenticação central. Integrar canais à identidade de conta/tenant. |
+| 03 Conteúdo | Homologar upload e gestão de vídeos, canais individuais e empresariais, inscrições, comentários, playlists, favoritos e controles de privacidade. |
+| 04 Mídia | Validar FFmpeg, HLS adaptativo, lives, limites de recursos e compatibilidade Dell ECS S3 com credenciais segregadas. Definir cotas e retenção. |
+| 05 Operação | Integrar PostgreSQL/Redis com isolamento lógico e credenciais próprias, K3s, GitHub Actions e Logz.io. Desabilitar federação pública inicialmente. |
+| 06 Liberação | Testar autorização de vídeos e APIs entre tenants, proteção de uploads, escala de transcodificação, restauração, atualização e reversão. Avançar para homologação e produção mediante aprovação. |
+
+**Critérios compartilhados de liberação para UW Music e UW Tube**
+
+- [ ] Revisar as licenças e obrigações de marca dos projetos base antes de distribuir imagens ou oferecer os serviços.
+- [ ] Com contas sintéticas de dois tenants, comprovar isolamento de bibliotecas, mídia, metadados, canais, sessões, APIs e tarefas assíncronas.
+- [ ] Não registrar conteúdo, credenciais S3, tokens ou URLs assinadas em logs, métricas, traces ou dados de demonstração.
+- [ ] Validar backup e restauração coordenados de banco, objetos e configurações, além de limites operacionais e custo de armazenamento/transcodificação.
+- [ ] Usar exclusivamente Logz.io para observabilidade; não introduzir Zabbix.
+- [ ] Criar `docs/uwmusic.md` e `docs/uwtube.md` com arquitetura, dependências, segurança, Kubernetes, CI/CD, operação e pendências antes da implementação.
 
 
 ## Phase 4: Integração & Experiência do Usuário
