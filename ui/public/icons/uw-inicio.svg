@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">Início</title>
+<defs>
+<linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07DCE4"/><stop offset="1" stop-color="#08CFE8"/></linearGradient>
+<linearGradient id="indigo" x1="0" y1="0" x2=".82" y2="1"><stop stop-color="#171A7D"/><stop offset="1" stop-color="#10146A"/></linearGradient>
+<clipPath id="tile"><rect x="8.25" y="9.5" width="111.5" height="110.5" rx="22"/></clipPath>
+</defs>
+<g clip-path="url(#tile)">
+<rect x="8.25" y="9.5" width="111.5" height="110.5" fill="#FFE500"/>
+<path d="M8.25 9.5H119.75V88.8Q119.75 100 108.5 100H19.5Q8.25 100 8.25 88.8Z" fill="url(#cyan)"/>
+</g>
+<path d="M30 52L58.6 28.9a8.5 8.5 0 0 1 10.8 0L98 52a5.5 5.5 0 0 1-3.4 9.8H91V83a9 9 0 0 1-9 9H46a9 9 0 0 1-9-9V61.8h-3.6A5.5 5.5 0 0 1 30 52Z" fill="url(#indigo)"/>
+<path d="M53 92V72a5 5 0 0 1 5-5h12a5 5 0 0 1 5 5v20" fill="#FFE500"/>
+<rect x="58" y="43" width="12" height="12" rx="3" fill="#FAFAFF"/>
+</svg>

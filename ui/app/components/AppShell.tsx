@@ -14,9 +14,9 @@ import { LoginGate } from "./LoginGate";
 type SidebarItem = { label: string; href: string; icon?: string; image?: string };
 
 const NAV: SidebarItem[] = [
-  { label: "Início", href: "/", icon: "home" },
-  { label: "Aplicativos", href: "/apps", icon: "grid" },
-  { label: "Planos", href: "/planos", icon: "plan" },
+  { label: "Início", href: "/", image: "/icons/uw-inicio.svg" },
+  { label: "Aplicativos", href: "/apps", image: "/icons/uw-app.svg" },
+  { label: "Planos", href: "/planos", image: "/icons/uw-planos.svg" },
   ...APPS.map((app) => ({ label: app.fullName, href: app.route, image: app.icon })),
 ];
 
