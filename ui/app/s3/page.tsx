@@ -127,14 +127,29 @@ export default function Page(){
  return <div className="uws3">
   <header className="s3-head"><div><div className="s3-title"><img src="/icons/uw-s3.svg" alt=""/><div><h1>UW S3</h1><p>Armazenamento de objetos S3 contratado na Unifique</p></div></div></div>{session.connected&&<div className="s3-session"><span aria-label="Conectado"/> <span>Conectado a {session.endpoint||"s3.unifique.cloud"}</span><button disabled={busy} onClick={()=>void refresh()}>Atualizar</button><button disabled={busy} onClick={()=>void disconnect()}>Desconectar</button></div>}</header>
   {error&&<p className="s3-alert" role="alert">{error}</p>}{notice&&<p className="s3-notice" role="status">{notice}</p>}
-  {!session.connected?<form className="s3-connect" onSubmit={connect}>
-   <div className="s3-symbol">S3</div><h2>Conecte ao seu armazenamento</h2><p>Use as credenciais do serviço S3 contratado na Unifique.</p>
-   <label>Access Key<input autoComplete="off" required value={access} onChange={e=>setAccess(e.target.value)}/></label>
-   <label>Secret Key<input autoComplete="new-password" required type={show?"text":"password"} value={secret} onChange={e=>setSecret(e.target.value)}/></label>
-   <button type="button" className="s3-show" onClick={()=>setShow(x=>!x)}>{show?"Ocultar":"Mostrar"} Secret Key</button>
-   <p className="s3-endpoint"><span>Endpoint S3</span><strong>s3.unifique.cloud · us-east-1</strong></p>
-   <button type="submit" className="s3-primary s3-connect-button" disabled={busy||!access||!secret}>{busy?<><span className="s3-spinner" aria-hidden="true"/>Validando…</>:"Conectar"}</button>
-   <small>As chaves são enviadas ao servidor para criar uma sessão temporária. O navegador não as salva.</small>
+  {!session.connected?<form className="s3-connect s3-connect-layout" onSubmit={connect}>
+   <section className="s3-connect-intro" aria-labelledby="s3-connect-title">
+    <div className="s3-connect-brand"><img src="/icons/uw-s3.svg" alt=""/><span>UNIFIQUE CLOUD</span></div>
+    <p className="s3-connect-eyebrow">ARMAZENAMENTO DE OBJETOS</p>
+    <h2 id="s3-connect-title">Seus arquivos. Seus buckets. Seu controle.</h2>
+    <p className="s3-connect-description">Acesse o armazenamento S3 contratado na Unifique em um espaço seguro e organizado.</p>
+    <div className="s3-connect-benefits">
+     <div><span aria-hidden="true">⌁</span><p><strong>Acesso direto aos buckets</strong><small>Navegue pelo conteúdo autorizado à sua chave.</small></p></div>
+     <div><span aria-hidden="true">◈</span><p><strong>Transfira com simplicidade</strong><small>Envie e baixe arquivos pelo Workspace.</small></p></div>
+     <div><span aria-hidden="true">▣</span><p><strong>Conexão HTTPS</strong><small>Suas chaves ficam somente na sessão temporária.</small></p></div>
+    </div>
+    <div className="s3-connect-endpoint"><span className="s3-endpoint-dot"/><span><small>ENDPOINT S3 · HTTPS</small><strong>s3.unifique.cloud</strong></span><code>us-east-1</code></div>
+   </section>
+   <section className="s3-connect-fields" aria-label="Credenciais de acesso">
+    <span className="s3-connect-step">CONECTAR À SUA CONTA</span>
+    <h3>Acesse seus buckets</h3>
+    <p>Use as credenciais do serviço S3 contratado na Unifique.</p>
+    <label>Access Key<input autoComplete="off" required value={access} onChange={e=>setAccess(e.target.value)}/></label>
+    <label>Secret Key<input autoComplete="new-password" required type={show?"text":"password"} value={secret} onChange={e=>setSecret(e.target.value)}/></label>
+    <button type="button" className="s3-show" onClick={()=>setShow(x=>!x)}>{show?"Ocultar":"Mostrar"} Secret Key</button>
+    <button type="submit" className="s3-primary s3-connect-button" disabled={busy||!access||!secret}>{busy?<><span className="s3-spinner" aria-hidden="true"/>Validando…</>:"Conectar ao UW S3"}</button>
+    <small>As chaves são enviadas ao servidor para criar uma sessão temporária. O navegador não as salva.</small>
+   </section>
   </form>:<section className="s3-browser">
    <aside><div className="s3-sidehead"><h2>Buckets</h2><button aria-label="Criar bucket" disabled={!capabilities.createBucket||busy} title={capabilities.createBucket?"Criar bucket":"Recurso aguardando suporte no backend"} onClick={()=>setBucketForm(true)}>＋</button><button aria-label="Atualizar buckets" disabled={busy} onClick={()=>void refresh()}>↻</button></div><input className="s3-bucket-search" aria-label="Buscar bucket" placeholder="Buscar buckets" value={bucketSearch} onChange={e=>setBucketSearch(e.target.value)}/>{visibleBuckets.map(b=><button key={b.name} aria-current={bucket===b.name?"page":undefined} onClick={()=>void openBucket(b.name)}><span aria-hidden="true">▰</span>{b.name}</button>)}{!visibleBuckets.length&&<p>{buckets.length?"Nenhum bucket correspondente.":"Nenhum bucket retornado para esta chave."}</p>}<button className="s3-refresh" disabled={busy} onClick={()=>void disconnect()}>Encerrar sessão</button></aside>
    <main className={drag?"s3-main s3-drag":"s3-main"} onDragOver={e=>{e.preventDefault();if(bucket&&!busy)setDrag(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setDrag(false)}} onDrop={e=>{e.preventDefault();setDrag(false);void uploadDrop(e.dataTransfer.files)}}><div className="s3-toolbar"><div className="s3-crumb"><button onClick={()=>{setBucket("");setPrefix("");setItems([]);setSelected([]);setDetail(null)}}>Buckets</button>{bucket&&<button onClick={()=>void openBucket(bucket)}>{bucket}</button>}{crumbs.map((c,i)=><button key={i} onClick={()=>void openBucket(bucket,crumbs.slice(0,i+1).join("/")+"/")}>{c}</button>)}</div><label className="s3-upload">Enviar objetos<input type="file" multiple disabled={busy||!bucket} onChange={e=>{void upload(e.target.files);e.currentTarget.value=""}}/></label><button disabled={busy||!bucket} onClick={()=>folderPicker.current?.click()}>Enviar pasta</button><input ref={folderPicker} type="file" multiple hidden disabled={busy||!bucket} onChange={e=>{void upload(e.target.files);e.currentTarget.value=""}}/><div className="s3-view-switch" role="group" aria-label="Visualização"><button aria-pressed={view==="list"} aria-label="Visualização em lista" onClick={()=>setView("list")}>☷</button><button aria-pressed={view==="grid"} aria-label="Visualização em grade" onClick={()=>setView("grid")}>▦</button></div></div>

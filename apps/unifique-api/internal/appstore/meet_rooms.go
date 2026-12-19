@@ -72,10 +72,11 @@ type Room struct {
 // CanAccess indica se o e-mail é o dono da sala ou um convidado.
 func (r Room) CanAccess(email string) bool {
 	email = strings.ToLower(strings.TrimSpace(email))
+	owner := strings.ToLower(strings.TrimSpace(r.OwnerEmail))
 	if r.Permanent {
-		return strings.HasSuffix(email, "@"+strings.ToLower(r.AccessDomain))
+		return email != "" && email == owner
 	}
-	if strings.EqualFold(r.OwnerEmail, email) {
+	if email != "" && owner == email {
 		return true
 	}
 	for _, e := range r.Invited {
@@ -86,35 +87,16 @@ func (r Room) CanAccess(email string) bool {
 	return false
 }
 
-// SeedPermanentMeetRooms mantém as quatro salas corporativas com IDs estáveis.
-func SeedPermanentMeetRooms() error {
-	if !ready() {
-		return errors.New("store indisponível")
-	}
-	ctx, cancel := ctxTO()
-	defer cancel()
-	for _, room := range []struct{ id, name string }{
-		{"datacenter", "Datacenter"}, {"privado", "Privado"},
-		{"especialista", "Especialista"}, {"sala-de-guerra", "Sala de Guerra"},
-	} {
-		if _, err := pool.Exec(ctx, `INSERT INTO meet_rooms (id, owner_email, room_name, permanent, access_domain)
-			VALUES ($1, 'meet@unifique.cloud', $2, true, 'redeunique.com.br')
-			ON CONFLICT (id) DO UPDATE SET room_name=EXCLUDED.room_name, permanent=true, access_domain=EXCLUDED.access_domain`, room.id, room.name); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 func CreatePermanentRoom(id, name, ownerEmail string) (Room, error) {
 	if !ready() {
 		return Room{}, errors.New("store indisponível")
 	}
 	ctx, cancel := ctxTO()
 	defer cancel()
+	ownerEmail = strings.ToLower(strings.TrimSpace(ownerEmail))
 	var room Room
 	err := pool.QueryRow(ctx, `INSERT INTO meet_rooms(id, owner_email, room_name, permanent, access_domain)
-		VALUES($1,$2,$3,true,'redeunique.com.br') RETURNING id,owner_email,invited,room_name,permanent,access_domain,created_at`, id, ownerEmail, strings.TrimSpace(name)).
+		VALUES($1,$2,$3,true,'') RETURNING id,owner_email,invited,room_name,permanent,access_domain,created_at`, id, ownerEmail, strings.TrimSpace(name)).
 		Scan(&room.ID, &room.OwnerEmail, &room.Invited, &room.Name, &room.Permanent, &room.AccessDomain, &room.CreatedAt)
 	return room, err
 }
@@ -126,7 +108,7 @@ func ListMeetRooms(email string) ([]Room, error) {
 	ctx, cancel := ctxTO()
 	defer cancel()
 	rows, err := pool.Query(ctx, `SELECT id, owner_email, invited, room_name, permanent, access_domain, created_at
-		FROM meet_rooms WHERE permanent=true OR owner_email=$1 OR $1=ANY(invited)
+		FROM meet_rooms WHERE lower(owner_email)=lower($1) OR (permanent=false AND lower($1)=ANY(invited))
 		ORDER BY permanent DESC, room_name, created_at DESC`, email)
 	if err != nil {
 		return nil, err
@@ -144,7 +126,9 @@ func ListMeetRooms(email string) ([]Room, error) {
 }
 
 // IsOwner indica se o e-mail é o dono (anfitrião) da sala.
-func (r Room) IsOwner(email string) bool { return r.OwnerEmail == email }
+func (r Room) IsOwner(email string) bool {
+	return strings.EqualFold(strings.TrimSpace(r.OwnerEmail), strings.TrimSpace(email))
+}
 
 // CreateRoom cria uma sala com o ID informado e dono = e-mail da sessão.
 func CreateRoom(id, ownerEmail string) (Room, error) {

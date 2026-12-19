@@ -142,9 +142,6 @@ func Init(url string) {
 		return
 	}
 	pool = p
-	if err := SeedPermanentMeetRooms(); err != nil {
-		log.Printf("appstore: falha ao preparar salas permanentes do Meet: %v", err)
-	}
 	log.Printf("appstore: pronto (postgres) - notes, calendar, docs")
 }
 

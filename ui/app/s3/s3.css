@@ -59,6 +59,38 @@
 .s3-settings{width:min(820px,100%)}.s3-settings nav{display:flex;gap:5px;overflow:auto;border-bottom:var(--s3-line);padding-bottom:10px;margin:14px 0}.s3-settings nav button{white-space:nowrap;font-size:12px}.s3-settings nav [aria-current]{background:var(--uw-brand-soft);color:var(--uw-brand-text)}.s3-settings-overview{display:grid;gap:12px;padding:12px 0}.s3-cap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}.s3-cap-grid span{padding:12px;border:var(--s3-line);border-radius:11px;color:var(--uw-muted);font-size:12px}.s3-cap-grid [data-ready=true]{color:var(--uw-brand-text);background:var(--uw-brand-soft)}.s3-settings select,.s3-modal input{border:var(--s3-line);background:var(--uw-surface-2);color:var(--uw-text);border-radius:10px;padding:10px;margin:8px 0;width:100%}.s3-settings textarea.s3-json{font:12px/1.5 ui-monospace,monospace;width:100%;padding:12px;border:var(--s3-line);border-radius:10px;background:var(--uw-surface-2);color:var(--uw-text);margin:12px 0}.s3-version{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border-top:var(--s3-line);padding:12px 0}.s3-version code{overflow-wrap:anywhere;color:var(--uw-muted)}.s3-version span{font-size:12px;color:var(--uw-muted)}.s3-danger{background:#a92540;color:white}
 .s3-preview-modal :is(img,video,iframe){max-width:100%;max-height:65vh;object-fit:contain}.s3-preview-modal iframe{width:100%;height:65vh}.s3-preview-modal audio{width:100%}.s3-url{padding:12px;background:var(--uw-surface-2);overflow-wrap:anywhere;border-radius:10px}
 
+.uws3 .s3-connect-layout{width:min(1040px,100%);max-width:1040px;margin:clamp(22px,4vh,44px) auto;padding:0;display:grid;grid-template-columns:1.08fr .92fr;gap:0;overflow:hidden;border:1px solid color-mix(in srgb,#1c1085 20%,var(--uw-border));border-radius:28px;background:var(--uw-surface);box-shadow:0 24px 70px color-mix(in srgb,#1c1085 17%,var(--uw-shadow-soft))}
+.uws3 .s3-connect-intro{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;min-height:560px;padding:clamp(28px,4vw,48px);background:radial-gradient(ellipse at 92% 8%,#08cfe84d,transparent 36%),linear-gradient(145deg,#17105f 0%,#1c1085 58%,#17105f 100%);color:#fff}
+.uws3 .s3-connect-intro:after{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:-140px;bottom:-165px;border:1px solid #ffffff24;border-radius:50%;box-shadow:0 0 0 34px #ffffff0b,0 0 0 72px #ffffff08}
+.uws3 .s3-connect-brand{display:flex;align-items:center;gap:12px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.16em}
+.uws3 .s3-connect-brand img{width:50px;height:50px;padding:5px;border-radius:15px;background:#fff;box-shadow:0 8px 25px #08062955}
+.uws3 .s3-connect-eyebrow{margin-top:clamp(28px,5vh,50px);color:#52e2ef;font-size:10px;font-weight:800;letter-spacing:.18em}
+.uws3 .s3-connect-intro h2{max-width:430px;margin-top:10px;color:#fff;font-size:clamp(28px,3.5vw,42px);font-weight:800;line-height:1.08;letter-spacing:-.045em}
+.uws3 .s3-connect-description{max-width:390px;margin-top:14px;color:#e5e7ff;font-size:14px;line-height:1.7}
+.uws3 .s3-connect-benefits{display:grid;gap:17px;margin-top:auto;padding-top:30px}
+.uws3 .s3-connect-benefits>div{display:flex;align-items:center;gap:13px}
+.uws3 .s3-connect-benefits>div>span{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid #ffffff2b;border-radius:12px;background:#ffffff12;color:#54e0ed;font-size:19px}
+.uws3 .s3-connect-benefits p{display:grid;gap:3px;color:#fff}
+.uws3 .s3-connect-benefits strong{font-size:12px;font-weight:700}
+.uws3 .s3-connect-benefits small{color:#d0d2f3;font-size:11px;line-height:1.45}
+.uws3 .s3-connect-endpoint{display:flex;align-items:center;gap:11px;width:100%;margin-top:28px;padding:13px 14px;border:1px solid #ffffff26;border-radius:14px;background:#ffffff10}
+.uws3 .s3-endpoint-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px #34d39926}
+.uws3 .s3-connect-endpoint>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.uws3 .s3-connect-endpoint small{color:#d0d2f3;font-size:9px;font-weight:700;letter-spacing:.1em}
+.uws3 .s3-connect-endpoint strong{overflow-wrap:anywhere;color:#fff;font:600 12px ui-monospace,monospace}
+.uws3 .s3-connect-endpoint code{margin-left:auto;padding:5px 7px;border:1px solid #ffffff21;border-radius:7px;color:#fff;font-size:10px}
+.uws3 .s3-connect-fields{display:flex;flex-direction:column;align-items:stretch;align-self:center;width:100%;max-width:470px;margin-inline:auto;padding:clamp(26px,4vw,46px)}
+.uws3 .s3-connect-step{color:var(--uw-brand-text);font-size:10px;font-weight:800;letter-spacing:.13em}
+.uws3 .s3-connect-fields h3{margin-top:11px;color:var(--uw-text);font-size:24px;font-weight:800;letter-spacing:-.035em}
+.uws3 .s3-connect-fields>p{margin-top:6px;margin-bottom:23px;color:var(--uw-muted);font-size:13px;line-height:1.55}
+.uws3 .s3-connect-fields label{margin-top:15px;color:var(--uw-text-2);font-size:12px;font-weight:700}
+.uws3 .s3-connect-fields input{min-height:48px;margin-top:2px;border-radius:12px;background:var(--uw-surface-2);font-size:14px}
+.uws3 .s3-connect-fields input:focus{border-color:var(--uw-blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--uw-blue) 14%,transparent)}
+.uws3 .s3-connect-fields .s3-show{align-self:flex-end;margin-top:3px;font-size:11px}
+.uws3 .s3-connect-fields .s3-connect-button{width:100%;min-height:48px;margin-top:19px;border-radius:13px;font-size:13px}
+.uws3 .s3-connect-fields>small{margin-top:14px;color:var(--uw-muted);font-size:10px;line-height:1.6;text-align:left}
+@media(max-width:760px){.uws3 .s3-connect-layout{grid-template-columns:1fr;margin:18px auto;border-radius:22px}.uws3 .s3-connect-intro{min-height:unset;padding:26px}.uws3 .s3-connect-eyebrow{margin-top:28px}.uws3 .s3-connect-intro h2{font-size:32px}.uws3 .s3-connect-benefits{gap:12px;margin-top:26px;padding-top:0}.uws3 .s3-connect-endpoint{margin-top:22px}.uws3 .s3-connect-fields{max-width:none;padding:28px 24px 30px}}
+
 /* Refinamento visual UW S3 com a linguagem dos painéis do UW Meet. */
 .uws3{--s3-accent:#20c7d9;max-width:1680px;margin-inline:auto;padding-bottom:24px}
 .uws3 .s3-head{padding:clamp(18px,2.2vw,28px);border:1px solid color-mix(in srgb,var(--uw-indigo) 13%,var(--uw-border));border-radius:24px;background:radial-gradient(ellipse at 88% 0%,color-mix(in srgb,var(--uw-cyan) 18%,transparent),transparent 48%),linear-gradient(125deg,var(--uw-surface),color-mix(in srgb,var(--uw-surface) 91%,var(--uw-indigo)));box-shadow:0 14px 38px var(--uw-shadow-soft)}
