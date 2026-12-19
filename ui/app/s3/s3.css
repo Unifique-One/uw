@@ -105,3 +105,8 @@
 .uws3 .s3-browser main{padding:clamp(16px,2vw,26px)}.uws3 .s3-table{border:var(--s3-line);border-radius:16px;overflow:hidden}.uws3 .s3-row{min-height:48px}.uws3 .s3-row:not(.s3-th):hover{background:color-mix(in srgb,var(--uw-brand-soft) 62%,transparent)}.uws3 .s3-th{min-height:44px}.uws3 .s3-object{font-weight:600}.uws3 .s3-empty{padding:28px;border:1px dashed var(--uw-border);border-radius:18px;background:var(--uw-surface-2)}
 .uws3 .s3-alert,.uws3 .s3-notice{border:1px solid color-mix(in srgb,currentColor 15%,transparent);box-shadow:0 4px 12px var(--uw-shadow-soft)}
 @media(max-width:760px){.uws3 .s3-head{border-radius:18px;padding:16px}.uws3 .s3-title img{width:44px;height:44px}.uws3 .s3-connect{margin:18px auto;padding:24px 18px}.uws3 .s3-browser{grid-template-columns:1fr}.uws3 .s3-browser aside{padding:12px;border-bottom:var(--s3-line)}.uws3 .s3-session{border-radius:14px}}
+
+/* Preserve the connection card while letting its two panels use the workspace width. */
+.uws3 .s3-connect.s3-connect-layout{width:min(100%,1360px);max-width:1360px;margin:clamp(22px,4vh,44px) auto;padding:0}
+.uws3 .s3-connect-fields{max-width:600px}
+@media(max-width:760px){.uws3 .s3-connect.s3-connect-layout{width:100%;margin:18px auto;padding:0}.uws3 .s3-connect-fields{max-width:none}}
