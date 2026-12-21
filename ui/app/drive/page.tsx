@@ -47,7 +47,7 @@ export default function DrivePage(){
  const load=useCallback(async()=>{
   const id=++seq.current;
   try{
-   const data:Library=await api();
+   const data=await api<Library>();
    if(id===seq.current){setLib(data);setError("")}
   }catch(e){if(id===seq.current)setError(message(e))}
   finally{if(id===seq.current)setLoading(false)}
