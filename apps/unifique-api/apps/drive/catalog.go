@@ -30,6 +30,12 @@ CREATE TABLE IF NOT EXISTS drive_grants (
 CREATE INDEX IF NOT EXISTS drive_grants_recipient ON drive_grants(recipient);
 CREATE TABLE IF NOT EXISTS drive_cleanup (
  owner_email text NOT NULL, object_key text NOT NULL, PRIMARY KEY(owner_email,object_key)
+);
+CREATE TABLE IF NOT EXISTS drive_uploads (
+ id text PRIMARY KEY, owner_email text NOT NULL, bucket_name text NOT NULL, object_key text NOT NULL,
+ upload_id text NOT NULL, file_name text NOT NULL, parent_id text NOT NULL DEFAULT '', replace_id text NOT NULL DEFAULT '',
+ content_type text NOT NULL DEFAULT 'application/octet-stream', size bigint NOT NULL CHECK (size > 0),
+ expires_at timestamptz NOT NULL
 );`
 
 func InitCatalog(ctx context.Context) error {

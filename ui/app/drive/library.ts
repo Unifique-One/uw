@@ -27,24 +27,67 @@ export function trail(f:Entry|undefined, map:Map<string,Entry>){
 }
 export function download(f:Entry){return f.folder?archive([f.key]):"/api/drive/download/"+f.key}
 export function archive(ids:string[]){return "/api/drive/archive?ids="+ids.join(",")}
-export async function api(path="",body?:object){
- const res=await fetch("/api/drive"+path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
+export async function api<T=unknown>(path="",body?:object,signal?:AbortSignal):Promise<T>{
+ const res=await fetch("/api/drive"+path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal}:{cache:"no-store",signal});
  const data=await res.json().catch(()=>null);
  if(!res.ok||!data)throw new Error(data?.error||"Não foi possível acessar o Drive.");
- return data;
+ return data as T;
 }
 export function transfer(file:File,parent:string,replace:string,signal:AbortSignal,progress:(n:number)=>void){
- return new Promise<void>((resolve,reject)=>{
-  const xhr=new XMLHttpRequest();
-  const data=new FormData();
-  data.append("file",file);data.append("parent",parent);data.append("replace",replace);
-  xhr.open("POST","/api/drive/upload");
-  xhr.upload.onprogress=e=>{if(e.lengthComputable)progress(Math.round(e.loaded*100/e.total))};
-  xhr.responseType="json";
-  xhr.onload=()=>xhr.status===201?resolve():reject(new Error(xhr.response?.error||"Falha no envio."));
-  xhr.onerror=()=>reject(new Error("Conexão interrompida."));
-  xhr.onabort=()=>reject(new Error("Envio cancelado."));
-  signal.addEventListener("abort",()=>xhr.abort(),{once:true});
-  xhr.send(data);
- });
+ return (async()=>{
+  if(file.size===0){
+   await new Promise<void>((resolve,reject)=>{
+    const xhr=new XMLHttpRequest();const data=new FormData();data.append("file",file);data.append("parent",parent);data.append("replace",replace);
+    xhr.open("POST","/api/drive/upload");xhr.responseType="json";
+    xhr.onload=()=>xhr.status===201?resolve():reject(new Error(xhr.response?.error||"Falha no envio."));
+    xhr.onerror=()=>reject(new Error("Conexão interrompida."));
+    xhr.onabort=()=>reject(new DOMException("Envio cancelado.","AbortError"));
+    signal.addEventListener("abort",()=>xhr.abort(),{once:true});xhr.send(data);
+   });
+   return;
+  }
+  const session=await api<{id:string;partSize:number}>("/upload/start",{name:file.name,parent,replace,size:file.size,contentType:file.type},signal);
+  try{
+   const parts=Math.ceil(file.size/session.partSize);
+   for(let index=0;index<parts;index++){
+    const start=index*session.partSize;
+    const chunk=file.slice(start,Math.min(file.size,start+session.partSize));
+    let failure:unknown;
+    for(let attempt=0;attempt<3;attempt++){
+     try{
+      await new Promise<void>((resolve,reject)=>{
+       const xhr=new XMLHttpRequest();
+       const abort=()=>xhr.abort();
+       const cleanup=()=>signal.removeEventListener("abort",abort);
+       xhr.open("PUT",`/api/drive/upload/part/${session.id}?number=${index+1}`);
+       xhr.responseType="json";
+       xhr.setRequestHeader("Content-Type","application/octet-stream");
+       xhr.timeout=15*60*1000;
+       xhr.upload.onprogress=e=>{if(e.lengthComputable)progress(Math.floor(((start+e.loaded)/file.size)*100))};
+       xhr.onload=()=>{cleanup();if(xhr.status>=200&&xhr.status<300)resolve();else reject(Object.assign(new Error(xhr.response?.error||"Falha ao enviar um bloco."),{status:xhr.status}))};
+       xhr.onerror=()=>{cleanup();reject(new Error("Conexão interrompida ao enviar um bloco."))};
+       xhr.ontimeout=()=>{cleanup();reject(new Error("O envio do bloco excedeu o tempo limite."))};
+       xhr.onabort=()=>{cleanup();reject(new DOMException("Envio cancelado.","AbortError"))};
+       signal.addEventListener("abort",abort,{once:true});
+       xhr.send(chunk);
+      });
+      failure=undefined;
+      break;
+     }catch(error){
+      failure=error;
+      if(signal.aborted)throw error;
+      const status=(error as Error&{status?:number}).status;
+      if(status&&![408,425,429,500,502,503,504].includes(status))throw error;
+      if(attempt<2)await new Promise(resolve=>window.setTimeout(resolve,500*2**attempt));
+     }
+    }
+    if(failure)throw failure;
+    progress(Math.floor(Math.min(file.size,start+chunk.size)/file.size*100));
+   }
+   await api(`/upload/complete/${session.id}`,{},signal);
+  }catch(error){
+   try{await fetch(`/api/drive/upload/session/${session.id}`,{method:"DELETE",keepalive:true})}catch{}
+   throw error;
+  }
+ })();
 }

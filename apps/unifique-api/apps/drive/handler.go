@@ -44,6 +44,18 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 
 func dispatch(w http.ResponseWriter, r *http.Request, email, route string) error {
 	ctx := r.Context()
+	if route == "upload/start" && r.Method == http.MethodPost {
+		return startUpload(w, r, email)
+	}
+	if strings.HasPrefix(route, "upload/part/") && r.Method == http.MethodPut {
+		return uploadPart(w, r, email, strings.TrimPrefix(route, "upload/part/"))
+	}
+	if strings.HasPrefix(route, "upload/complete/") && r.Method == http.MethodPost {
+		return completeUpload(w, r, email, strings.TrimPrefix(route, "upload/complete/"))
+	}
+	if strings.HasPrefix(route, "upload/session/") && r.Method == http.MethodDelete {
+		return cancelUpload(w, r, email, strings.TrimPrefix(route, "upload/session/"))
+	}
 	upload := route == "upload" && r.Method == "POST"
 	if upload {
 		r.Body = http.MaxBytesReader(w, r.Body, QuotaFor(email)+(1<<20))
